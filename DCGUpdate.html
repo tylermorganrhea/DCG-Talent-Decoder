@@ -1,0 +1,2675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Talent Decoder — Circuits Implementation Engineer</title>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --bg2: #111118;
+    --surface: #16161e;
+    --surface2: #1e1e28;
+    --surface3: #252530;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.12);
+    --blue: #3b82f6;
+    --blue2: #60a5fa;
+    --blue-g: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    --indigo: #6366f1;
+    --purple: #8b5cf6;
+    --purple2: #a78bfa;
+    --pink: #ec4899;
+    --red: #f43f5e;
+    --red2: #fb7185;
+    --orange: #f97316;
+    --orange2: #fb923c;
+    --yellow: #eab308;
+    --yellow2: #fbbf24;
+    --green: #10b981;
+    --green2: #34d399;
+    --teal: #14b8a6;
+    --cyan: #06b6d4;
+    --text: #f1f1f5;
+    --text2: #a1a1b5;
+    --text3: #6b6b80;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --radius-xs: 6px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.4);
+    --shadow-lg: 0 8px 48px rgba(0,0,0,0.6);
+    --glow-blue: 0 0 40px rgba(59,130,246,0.15);
+    --glow-purple: 0 0 40px rgba(139,92,246,0.15);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ANIMATED BACKGROUND */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 20% -10%, rgba(59,130,246,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 100%, rgba(139,92,246,0.06) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* HEADER */
+  .site-header {
+    background: rgba(10,10,15,0.8);
+    backdrop-filter: blur(24px);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 200;
+  }
+  .header-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    padding: 0 28px;
+  }
+  .header-left { display: flex; align-items: center; gap: 16px; }
+  .header-logo {
+    width: 32px;
+    height: 32px;
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 800;
+    color: white;
+    flex-shrink: 0;
+  }
+  .header-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.3px;
+  }
+  .header-subtitle {
+    font-size: 12px;
+    color: var(--text3);
+    font-weight: 400;
+    margin-top: 1px;
+  }
+  .header-badge {
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 20px;
+    letter-spacing: 0.3px;
+    box-shadow: 0 2px 12px rgba(59,130,246,0.4);
+  }
+
+  /* NAV TABS */
+  .nav-tabs {
+    background: rgba(10,10,15,0.9);
+    backdrop-filter: blur(24px);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 64px;
+    z-index: 199;
+    overflow-x: auto;
+  }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+  .nav-tabs-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: flex;
+    padding: 0 28px;
+    gap: 2px;
+  }
+  .tab-btn {
+    background: none;
+    border: none;
+    padding: 16px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text3);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+    position: relative;
+  }
+  .tab-btn:hover { color: var(--text2); }
+  .tab-btn.active {
+    color: var(--blue2);
+    border-bottom-color: var(--blue);
+    font-weight: 600;
+  }
+  .tab-btn.active::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60%;
+    height: 2px;
+    background: linear-gradient(90deg, var(--blue), var(--purple));
+    border-radius: 2px 2px 0 0;
+  }
+
+  /* LAYOUT */
+  .content-wrap {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 40px 28px 100px;
+    position: relative;
+    z-index: 1;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* PAGE HEADERS */
+  .page-header { margin-bottom: 40px; }
+  .section-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--blue);
+    background: rgba(59,130,246,0.1);
+    border: 1px solid rgba(59,130,246,0.2);
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -1px;
+    line-height: 1.1;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, #f1f1f5 0%, #a1a1b5 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .section-subtitle {
+    font-size: 16px;
+    color: var(--text2);
+    max-width: 600px;
+    line-height: 1.6;
+  }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .card:hover {
+    border-color: var(--border2);
+    box-shadow: var(--shadow);
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+  }
+  .card-accent-blue { border-top: 2px solid var(--blue); }
+  .card-accent-purple { border-top: 2px solid var(--purple); }
+  .card-accent-green { border-top: 2px solid var(--green); }
+  .card-accent-orange { border-top: 2px solid var(--orange); }
+  .card-accent-pink { border-top: 2px solid var(--pink); }
+  .card-accent-cyan { border-top: 2px solid var(--cyan); }
+
+  .card-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-title-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .card-subtitle {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text3);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* GRID */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+  @media (max-width: 900px) {
+    .grid-2 { grid-template-columns: 1fr; }
+    .grid-3 { grid-template-columns: 1fr; }
+  }
+
+  /* HERO CARD */
+  .hero-card {
+    background: linear-gradient(135deg, #0f1729 0%, #130f1f 50%, #0a1520 100%);
+    border-radius: var(--radius);
+    padding: 40px;
+    margin-bottom: 28px;
+    border: 1px solid rgba(59,130,246,0.2);
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--glow-blue);
+  }
+  .hero-card::before {
+    content: '';
+    position: absolute;
+    top: -100px; right: -100px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(59,130,246,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-card::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; left: -80px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(139,92,246,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-card h2 {
+    font-size: 26px;
+    font-weight: 800;
+    color: white;
+    letter-spacing: -0.5px;
+    margin-bottom: 16px;
+    position: relative;
+    z-index: 1;
+  }
+  .hero-card p {
+    font-size: 15px;
+    color: rgba(255,255,255,0.65);
+    line-height: 1.7;
+    margin-bottom: 12px;
+    position: relative;
+    z-index: 1;
+    max-width: 760px;
+  }
+  .hero-stats {
+    display: flex;
+    gap: 32px;
+    margin-top: 28px;
+    flex-wrap: wrap;
+    position: relative;
+    z-index: 1;
+  }
+  .hero-stat {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 16px 24px;
+    text-align: center;
+    backdrop-filter: blur(10px);
+  }
+  .hero-stat-val {
+    font-size: 30px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #60a5fa, #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero-stat-lbl {
+    font-size: 11px;
+    color: rgba(255,255,255,0.4);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-top: 4px;
+  }
+
+  /* TABLES */
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  thead { background: var(--surface2); }
+  th {
+    padding: 14px 18px;
+    text-align: left;
+    font-weight: 700;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text3);
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    line-height: 1.6;
+    color: var(--text2);
+  }
+  td strong { color: var(--text); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* TIER BADGES */
+  .tier-section { margin-bottom: 36px; }
+  .tier-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding: 16px 20px;
+    border-radius: var(--radius-sm);
+    border: 1px solid;
+  }
+  .tier-1-header {
+    background: linear-gradient(135deg, rgba(249,115,22,0.12), rgba(234,179,8,0.08));
+    border-color: rgba(249,115,22,0.3);
+  }
+  .tier-2-header {
+    background: linear-gradient(135deg, rgba(59,130,246,0.12), rgba(99,102,241,0.08));
+    border-color: rgba(59,130,246,0.3);
+  }
+  .tier-3-header {
+    background: rgba(255,255,255,0.04);
+    border-color: var(--border);
+  }
+  .tier-badge-pill {
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    flex-shrink: 0;
+  }
+  .tier-1-pill {
+    background: linear-gradient(135deg, #f97316, #eab308);
+    color: #0a0a0f;
+  }
+  .tier-2-pill {
+    background: linear-gradient(135deg, #3b82f6, #6366f1);
+    color: white;
+  }
+  .tier-3-pill {
+    background: var(--surface3);
+    color: var(--text2);
+    border: 1px solid var(--border);
+  }
+  .tier-description {
+    font-size: 14px;
+    color: var(--text2);
+    font-weight: 500;
+  }
+
+  /* GATE ITEMS */
+  .gate-list { list-style: none; }
+  .gate-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 20px 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    margin-bottom: 12px;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .gate-item::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: linear-gradient(180deg, var(--red), var(--pink));
+    border-radius: 3px 0 0 3px;
+  }
+  .gate-item:hover {
+    border-color: var(--border2);
+    background: var(--surface2);
+  }
+  .gate-number {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--red), var(--pink));
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 800;
+    flex-shrink: 0;
+    box-shadow: 0 2px 12px rgba(244,63,94,0.3);
+  }
+  .gate-text { flex: 1; }
+  .gate-text strong {
+    display: block;
+    font-size: 15px;
+    margin-bottom: 4px;
+    color: var(--text);
+  }
+  .gate-text span { font-size: 13px; color: var(--text2); line-height: 1.5; }
+
+  /* SCREENING QUESTIONS */
+  .q-block {
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+    padding: 22px;
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--blue);
+    transition: all 0.2s;
+  }
+  .q-block:hover { border-color: rgba(59,130,246,0.3); background: var(--surface2); }
+  .q-block.gate-q { border-left-color: var(--red); }
+  .q-block.gate-q:hover { border-color: rgba(244,63,94,0.3); }
+  .q-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--blue2);
+    background: rgba(59,130,246,0.1);
+    border: 1px solid rgba(59,130,246,0.2);
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 12px;
+  }
+  .q-label.gate { color: var(--red2); background: rgba(244,63,94,0.1); border-color: rgba(244,63,94,0.2); }
+  .q-text {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+  .q-cue {
+    font-size: 13px;
+    color: var(--text2);
+    font-style: italic;
+    background: rgba(255,255,255,0.03);
+    padding: 12px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    line-height: 1.6;
+  }
+
+  /* OPENING QUESTION CARDS */
+  .oq-card {
+    background: var(--surface);
+    border: 1px solid rgba(139,92,246,0.2);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.2s;
+  }
+  .oq-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--purple), var(--pink));
+  }
+  .oq-card:hover {
+    border-color: rgba(139,92,246,0.35);
+    box-shadow: var(--glow-purple);
+  }
+  .oq-num {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--purple2);
+    background: rgba(139,92,246,0.1);
+    border: 1px solid rgba(139,92,246,0.2);
+    display: inline-flex;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+  }
+  .oq-q {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 14px;
+    line-height: 1.5;
+  }
+  .oq-reveal {
+    font-size: 13px;
+    color: var(--text2);
+    font-style: italic;
+    background: rgba(139,92,246,0.06);
+    padding: 12px 14px;
+    border-radius: 8px;
+    border: 1px solid rgba(139,92,246,0.15);
+    line-height: 1.6;
+  }
+
+  /* FLUENCY CHARTS */
+  .fluency-card {
+    margin-bottom: 32px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    overflow: hidden;
+    position: relative;
+  }
+  .fluency-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+  .fluency-card:nth-child(1)::before { background: linear-gradient(90deg, var(--blue), var(--indigo)); }
+  .fluency-card:nth-child(2)::before { background: linear-gradient(90deg, var(--green), var(--teal)); }
+  .fluency-card:nth-child(3)::before { background: linear-gradient(90deg, var(--orange), var(--yellow)); }
+  .fluency-card:nth-child(4)::before { background: linear-gradient(90deg, var(--purple), var(--pink)); }
+  .fluency-card:nth-child(5)::before { background: linear-gradient(90deg, var(--cyan), var(--blue)); }
+
+  .fluency-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .fluency-title {
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.3px;
+  }
+  .fluency-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+  }
+  @media (max-width: 900px) { .fluency-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 500px) { .fluency-grid { grid-template-columns: 1fr; } }
+
+  .fluency-cell {
+    border-radius: var(--radius-sm);
+    padding: 18px;
+    border: 1px solid;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .fluency-cell:hover { transform: translateY(-2px); }
+
+  .fluency-cell.f {
+    background: rgba(107,114,128,0.08);
+    border-color: rgba(107,114,128,0.2);
+  }
+  .fluency-cell.f:hover { box-shadow: 0 4px 20px rgba(107,114,128,0.15); }
+  .fluency-cell.i {
+    background: rgba(249,115,22,0.08);
+    border-color: rgba(249,115,22,0.2);
+  }
+  .fluency-cell.i:hover { box-shadow: 0 4px 20px rgba(249,115,22,0.15); }
+  .fluency-cell.p {
+    background: rgba(16,185,129,0.08);
+    border-color: rgba(16,185,129,0.2);
+  }
+  .fluency-cell.p:hover { box-shadow: 0 4px 20px rgba(16,185,129,0.15); }
+  .fluency-cell.a {
+    background: rgba(59,130,246,0.08);
+    border-color: rgba(59,130,246,0.2);
+  }
+  .fluency-cell.a:hover { box-shadow: 0 4px 20px rgba(59,130,246,0.15); }
+  .fluency-cell.e {
+    background: rgba(139,92,246,0.1);
+    border-color: rgba(139,92,246,0.25);
+  }
+  .fluency-cell.e:hover { box-shadow: 0 4px 20px rgba(139,92,246,0.2); }
+
+  .fluency-level {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .fluency-level::before {
+    content: '';
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .fluency-cell.f .fluency-level { color: #9ca3af; }
+  .fluency-cell.f .fluency-level::before { background: #6b7280; }
+  .fluency-cell.i .fluency-level { color: var(--orange2); }
+  .fluency-cell.i .fluency-level::before { background: var(--orange); }
+  .fluency-cell.p .fluency-level { color: var(--green2); }
+  .fluency-cell.p .fluency-level::before { background: var(--green); }
+  .fluency-cell.a .fluency-level { color: var(--blue2); }
+  .fluency-cell.a .fluency-level::before { background: var(--blue); }
+  .fluency-cell.e .fluency-level { color: var(--purple2); }
+  .fluency-cell.e .fluency-level::before { background: var(--purple); }
+
+  .fluency-desc { font-size: 13px; color: var(--text2); line-height: 1.6; }
+
+  /* CALIBRATION TABLE */
+  .min-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .min-f { background: rgba(107,114,128,0.15); color: #9ca3af; border: 1px solid rgba(107,114,128,0.2); }
+  .min-i { background: rgba(249,115,22,0.12); color: var(--orange2); border: 1px solid rgba(249,115,22,0.25); }
+  .min-p { background: rgba(16,185,129,0.12); color: var(--green2); border: 1px solid rgba(16,185,129,0.25); }
+  .min-a { background: rgba(59,130,246,0.12); color: var(--blue2); border: 1px solid rgba(59,130,246,0.25); }
+
+  /* TAG STYLES */
+  .gate-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .tag-gate {
+    background: rgba(244,63,94,0.12);
+    color: var(--red2);
+    border: 1px solid rgba(244,63,94,0.25);
+  }
+  .tag-support {
+    background: rgba(59,130,246,0.12);
+    color: var(--blue2);
+    border: 1px solid rgba(59,130,246,0.25);
+  }
+  .tag-priority {
+    background: rgba(249,115,22,0.12);
+    color: var(--orange2);
+    border: 1px solid rgba(249,115,22,0.25);
+    font-size: 10px;
+    padding: 2px 8px;
+    margin-left: 6px;
+  }
+
+  /* CHIPS */
+  .chip-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .chip {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 14px;
+    border-radius: 20px;
+    border: 1px solid;
+    cursor: default;
+    transition: all 0.15s;
+  }
+  .chip:hover { transform: translateY(-1px); }
+  .chip-blue {
+    background: rgba(59,130,246,0.1);
+    color: var(--blue2);
+    border-color: rgba(59,130,246,0.25);
+  }
+  .chip-green {
+    background: rgba(16,185,129,0.1);
+    color: var(--green2);
+    border-color: rgba(16,185,129,0.25);
+  }
+  .chip-red {
+    background: rgba(244,63,94,0.1);
+    color: var(--red2);
+    border-color: rgba(244,63,94,0.25);
+  }
+  .chip-yellow {
+    background: rgba(234,179,8,0.1);
+    color: var(--yellow2);
+    border-color: rgba(234,179,8,0.25);
+  }
+  .chip-purple {
+    background: rgba(139,92,246,0.1);
+    color: var(--purple2);
+    border-color: rgba(139,92,246,0.25);
+  }
+  .chip-orange {
+    background: rgba(249,115,22,0.1);
+    color: var(--orange2);
+    border-color: rgba(249,115,22,0.25);
+  }
+
+  /* ALERT BOXES */
+  .alert {
+    border-radius: var(--radius-sm);
+    padding: 16px 20px;
+    font-size: 14px;
+    line-height: 1.6;
+    border: 1px solid;
+    margin-top: 16px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .alert-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+  .alert-red {
+    background: rgba(244,63,94,0.08);
+    border-color: rgba(244,63,94,0.2);
+    color: var(--red2);
+  }
+  .alert-green {
+    background: rgba(16,185,129,0.08);
+    border-color: rgba(16,185,129,0.2);
+    color: var(--green2);
+  }
+  .alert-orange {
+    background: rgba(249,115,22,0.08);
+    border-color: rgba(249,115,22,0.2);
+    color: var(--orange2);
+  }
+  .alert-blue {
+    background: rgba(59,130,246,0.08);
+    border-color: rgba(59,130,246,0.2);
+    color: var(--blue2);
+  }
+  .alert-purple {
+    background: rgba(139,92,246,0.08);
+    border-color: rgba(139,92,246,0.2);
+    color: var(--purple2);
+  }
+
+  /* PITCH CARDS */
+  .pitch-card {
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    position: relative;
+    overflow: hidden;
+    transition: all 0.2s;
+  }
+  .pitch-card:hover { border-color: var(--border2); transform: translateY(-1px); box-shadow: var(--shadow); }
+  .pitch-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+  }
+  .pitch-p1::before { background: linear-gradient(180deg, var(--blue), var(--indigo)); }
+  .pitch-p2::before { background: linear-gradient(180deg, var(--green), var(--teal)); }
+  .pitch-p3::before { background: linear-gradient(180deg, var(--orange), var(--yellow)); }
+  .pitch-p4::before { background: linear-gradient(180deg, var(--purple), var(--pink)); }
+  .pitch-p5::before { background: linear-gradient(180deg, var(--green), var(--green2)); }
+  .pitch-p6::before { background: linear-gradient(180deg, var(--yellow), var(--orange)); }
+  .pitch-card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .pitch-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .pitch-title-text {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .pitch-body { font-size: 14px; color: var(--text2); line-height: 1.7; }
+
+  /* BOOLEAN SEARCH */
+  .boolean-block {
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 20px;
+    font-family: "SF Mono", "Fira Code", monospace;
+    font-size: 13px;
+    color: var(--green2);
+    line-height: 1.9;
+    border: 1px solid rgba(16,185,129,0.2);
+    word-break: break-word;
+    position: relative;
+  }
+  .boolean-block .op { color: var(--blue2); font-weight: 700; }
+  .boolean-block .term { color: var(--yellow2); }
+
+  /* LIVE SCREEN SHEET */
+  .screen-sheet-wrap {
+    background: linear-gradient(135deg, rgba(59,130,246,0.03), rgba(139,92,246,0.03));
+    border-radius: 20px;
+    padding: 4px;
+    max-width: 820px;
+    margin: 0 auto;
+  }
+  .screen-sheet {
+    background: var(--surface);
+    border-radius: 17px;
+    padding: 36px;
+    border: 1px solid var(--border);
+  }
+  .sheet-header {
+    text-align: center;
+    margin-bottom: 32px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+  .sheet-header::after {
+    content: '';
+    position: absolute;
+    bottom: -1px; left: 50%;
+    transform: translateX(-50%);
+    width: 120px; height: 2px;
+    background: linear-gradient(90deg, var(--blue), var(--purple));
+    border-radius: 2px;
+  }
+  .sheet-header h2 {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, #f1f1f5, #a1a1b5);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+  .sheet-header p { font-size: 13px; color: var(--text3); }
+  .sheet-meta {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+  .sheet-meta span {
+    font-size: 13px;
+    color: var(--text3);
+    background: var(--surface2);
+    padding: 6px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+  .sheet-section { margin-bottom: 32px; }
+  .sheet-section-title {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text3);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sheet-section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .check-row:last-child { border-bottom: none; }
+  .check-row label {
+    font-size: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    color: var(--text2);
+  }
+  .check-row input[type="checkbox"] {
+    width: 18px; height: 18px;
+    cursor: pointer;
+    accent-color: var(--blue);
+    flex-shrink: 0;
+  }
+  .check-row input[type="text"] {
+    border: none;
+    border-bottom: 1px solid var(--border);
+    padding: 2px 8px;
+    font-size: 14px;
+    flex: 1;
+    background: transparent;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .check-row input[type="text"]:focus { border-bottom-color: var(--blue); }
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .info-field {
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+  }
+  .info-field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text3);
+    margin-bottom: 4px;
+  }
+  .info-field input {
+    background: transparent;
+    border: none;
+    outline: none;
+    font-size: 14px;
+    color: var(--text);
+    width: 100%;
+  }
+  .info-field input::placeholder { color: var(--text3); }
+
+  /* FLUENCY GRID (SHEET) */
+  .fgr-row {
+    display: flex;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .fgr-row:last-child { border-bottom: none; }
+  .fgr-label {
+    font-size: 13px;
+    font-weight: 600;
+    min-width: 230px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text);
+  }
+  .fgr-options { display: flex; gap: 8px; flex-wrap: wrap; }
+  .fgr-option { display: flex; align-items: center; gap: 0; }
+  .fgr-option input[type="radio"] { display: none; }
+  .fgr-option label {
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 6px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text3);
+    transition: all 0.15s;
+    letter-spacing: 0.03em;
+  }
+  .fgr-option label:hover { color: var(--text2); border-color: var(--border2); }
+  .fgr-option.opt-f input:checked + label { background: rgba(107,114,128,0.2); color: #9ca3af; border-color: rgba(107,114,128,0.4); }
+  .fgr-option.opt-i input:checked + label { background: rgba(249,115,22,0.15); color: var(--orange2); border-color: rgba(249,115,22,0.4); }
+  .fgr-option.opt-p input:checked + label { background: rgba(16,185,129,0.15); color: var(--green2); border-color: rgba(16,185,129,0.4); }
+  .fgr-option.opt-a input:checked + label { background: rgba(59,130,246,0.15); color: var(--blue2); border-color: rgba(59,130,246,0.4); }
+  .fgr-option.opt-e input:checked + label { background: rgba(139,92,246,0.15); color: var(--purple2); border-color: rgba(139,92,246,0.4); }
+  .fgr-min { font-size: 11px; color: var(--text3); margin-left: 4px; white-space: nowrap; }
+
+  .toggle-ref {
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 14px 18px;
+    font-size: 12px;
+    line-height: 2;
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+  }
+  .tr-item { display: flex; align-items: center; gap: 6px; }
+  .tr-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* WARNING FLAGS */
+  .warn-flag {
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 1px solid;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .warn-flag input[type="checkbox"] {
+    width: 18px; height: 18px;
+    accent-color: var(--red);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .warn-rtl {
+    background: rgba(244,63,94,0.08);
+    border-color: rgba(244,63,94,0.2);
+    color: var(--red2);
+  }
+  .warn-ol {
+    background: rgba(139,92,246,0.08);
+    border-color: rgba(139,92,246,0.2);
+    color: var(--purple2);
+  }
+
+  /* BONUS FLAGS (SHEET) */
+  .bonus-flag {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    font-size: 13px;
+    color: var(--text2);
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+  }
+  .bonus-flag:last-child { border-bottom: none; }
+  .bonus-flag input[type="checkbox"] { accent-color: var(--blue); width: 16px; height: 16px; cursor: pointer; flex-shrink: 0; }
+
+  /* DISPOSITION */
+  .disp-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 8px; }
+  @media (max-width: 600px) { .disp-grid { grid-template-columns: 1fr 1fr; } }
+  .disp-option { position: relative; }
+  .disp-option input[type="radio"] { display: none; }
+  .disp-option label {
+    display: block;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 14px 10px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text3);
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    transition: all 0.15s;
+  }
+  .disp-option label:hover { color: var(--text2); border-color: var(--border2); transform: translateY(-1px); }
+  .disp-advance input:checked + label { background: rgba(16,185,129,0.15); color: var(--green2); border-color: rgba(16,185,129,0.4); box-shadow: 0 4px 16px rgba(16,185,129,0.2); }
+  .disp-over input:checked + label { background: rgba(139,92,246,0.15); color: var(--purple2); border-color: rgba(139,92,246,0.4); box-shadow: 0 4px 16px rgba(139,92,246,0.2); }
+  .disp-hold input:checked + label { background: rgba(249,115,22,0.15); color: var(--orange2); border-color: rgba(249,115,22,0.4); box-shadow: 0 4px 16px rgba(249,115,22,0.2); }
+  .disp-pass input:checked + label { background: rgba(244,63,94,0.15); color: var(--red2); border-color: rgba(244,63,94,0.4); box-shadow: 0 4px 16px rgba(244,63,94,0.2); }
+
+  /* ATS CODE CHIPS */
+  .ats-code-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .ats-chip {
+    font-family: "SF Mono", monospace;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    border: 1px solid;
+    transition: all 0.15s;
+    letter-spacing: 0.03em;
+  }
+  .ats-chip:hover { transform: translateY(-1px); }
+  .ats-chip-adv { background: rgba(16,185,129,0.1); color: var(--green2); border-color: rgba(16,185,129,0.3); }
+  .ats-chip-adv:hover { background: rgba(16,185,129,0.2); box-shadow: 0 2px 12px rgba(16,185,129,0.2); }
+  .ats-chip-ol { background: rgba(139,92,246,0.1); color: var(--purple2); border-color: rgba(139,92,246,0.3); }
+  .ats-chip-ol:hover { background: rgba(139,92,246,0.2); box-shadow: 0 2px 12px rgba(139,92,246,0.2); }
+  .ats-chip-hd { background: rgba(249,115,22,0.1); color: var(--orange2); border-color: rgba(249,115,22,0.3); }
+  .ats-chip-hd:hover { background: rgba(249,115,22,0.2); box-shadow: 0 2px 12px rgba(249,115,22,0.2); }
+  .ats-chip-pass { background: rgba(244,63,94,0.1); color: var(--red2); border-color: rgba(244,63,94,0.3); }
+  .ats-chip-pass:hover { background: rgba(244,63,94,0.2); box-shadow: 0 2px 12px rgba(244,63,94,0.2); }
+
+  /* SHEET BUTTONS */
+  .sheet-btn-primary {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--blue), var(--purple));
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 24px;
+    letter-spacing: 0.2px;
+    transition: all 0.2s;
+    box-shadow: 0 4px 16px rgba(59,130,246,0.3);
+  }
+  .sheet-btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(59,130,246,0.4); }
+  .sheet-btn-secondary {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    background: var(--surface2);
+    color: var(--text3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: all 0.2s;
+  }
+  .sheet-btn-secondary:hover { background: var(--surface3); color: var(--text2); }
+
+  /* ATS LEGEND */
+  .ats-group { margin-bottom: 36px; }
+  .ats-group-label-wrap {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+    padding: 14px 20px;
+    border-radius: var(--radius-sm);
+    border: 1px solid;
+  }
+  .ats-group-dot { width: 12px; height: 12px; border-radius: 50%; }
+  .ats-group-title { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
+  .ats-advance-wrap { background: rgba(16,185,129,0.06); border-color: rgba(16,185,129,0.2); }
+  .ats-advance-wrap .ats-group-dot { background: var(--green); box-shadow: 0 0 10px rgba(16,185,129,0.5); }
+  .ats-advance-wrap .ats-group-title { color: var(--green2); }
+  .ats-over-wrap { background: rgba(139,92,246,0.06); border-color: rgba(139,92,246,0.2); }
+  .ats-over-wrap .ats-group-dot { background: var(--purple); box-shadow: 0 0 10px rgba(139,92,246,0.5); }
+  .ats-over-wrap .ats-group-title { color: var(--purple2); }
+  .ats-hold-wrap { background: rgba(249,115,22,0.06); border-color: rgba(249,115,22,0.2); }
+  .ats-hold-wrap .ats-group-dot { background: var(--orange); box-shadow: 0 0 10px rgba(249,115,22,0.5); }
+  .ats-hold-wrap .ats-group-title { color: var(--orange2); }
+  .ats-pass-wrap { background: rgba(244,63,94,0.06); border-color: rgba(244,63,94,0.2); }
+  .ats-pass-wrap .ats-group-dot { background: var(--red); box-shadow: 0 0 10px rgba(244,63,94,0.5); }
+  .ats-pass-wrap .ats-group-title { color: var(--red2); }
+
+  .ats-card {
+    border-radius: var(--radius-sm);
+    padding: 22px;
+    margin-bottom: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    transition: all 0.2s;
+  }
+  .ats-card:hover { border-color: var(--border2); }
+  .ats-card-advance { border-left: 3px solid var(--green); }
+  .ats-card-over { border-left: 3px solid var(--purple); }
+  .ats-card-hold { border-left: 3px solid var(--orange); }
+  .ats-card-pass { border-left: 3px solid var(--red); }
+  .ats-code-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .ats-code-pill {
+    font-family: "SF Mono", monospace;
+    font-size: 14px;
+    font-weight: 800;
+    padding: 4px 14px;
+    border-radius: 8px;
+  }
+  .pill-green { background: rgba(16,185,129,0.15); color: var(--green2); border: 1px solid rgba(16,185,129,0.3); }
+  .pill-purple { background: rgba(139,92,246,0.15); color: var(--purple2); border: 1px solid rgba(139,92,246,0.3); }
+  .pill-orange { background: rgba(249,115,22,0.15); color: var(--orange2); border: 1px solid rgba(249,115,22,0.3); }
+  .pill-red { background: rgba(244,63,94,0.15); color: var(--red2); border: 1px solid rgba(244,63,94,0.3); }
+  .ats-code-name { font-size: 14px; font-weight: 700; color: var(--text); }
+  .ats-reason-box {
+    font-size: 13px;
+    color: var(--text2);
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    user-select: all;
+    line-height: 1.6;
+    transition: all 0.15s;
+    position: relative;
+  }
+  .ats-reason-box:hover {
+    background: rgba(59,130,246,0.08);
+    border-color: rgba(59,130,246,0.2);
+    color: var(--text);
+  }
+  .ats-reason-box::after {
+    content: '⌘C';
+    position: absolute;
+    top: 8px; right: 10px;
+    font-size: 10px;
+    color: var(--text3);
+    font-family: -apple-system, sans-serif;
+    background: var(--surface3);
+    padding: 2px 6px;
+    border-radius: 4px;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .ats-reason-box:hover::after { opacity: 1; }
+
+  /* RULES BOX */
+  .rules-box {
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 16px 20px;
+    font-size: 13px;
+    color: var(--text2);
+    margin-top: 12px;
+    line-height: 1.7;
+    border: 1px solid var(--border);
+  }
+  .rules-box strong { color: var(--text); display: block; margin-bottom: 4px; }
+
+  /* MISC */
+  ul.bullet { list-style: none; padding: 0; }
+  ul.bullet li {
+    margin-bottom: 10px;
+    font-size: 14px;
+    color: var(--text2);
+    display: flex;
+    gap: 10px;
+    line-height: 1.5;
+  }
+  ul.bullet li::before {
+    content: '→';
+    color: var(--blue);
+    font-weight: 700;
+    flex-shrink: 0;
+    margin-top: 0;
+  }
+  .note { font-size: 13px; color: var(--text3); font-style: italic; margin-top: 8px; }
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 32px 0;
+  }
+  .sub-title {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: var(--text);
+    margin-bottom: 20px;
+    margin-top: 36px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .sub-title::before {
+    content: '';
+    width: 4px;
+    height: 24px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, var(--blue), var(--purple));
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  /* TOAST */
+  .copied-toast {
+    position: fixed;
+    bottom: 36px;
+    right: 36px;
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border2);
+    padding: 14px 22px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    opacity: 0;
+    transform: translateY(12px);
+    pointer-events: none;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 9999;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .copied-toast.show { opacity: 1; transform: translateY(0); }
+
+  /* PRINT */
+  @media print {
+    body { background: white; color: black; }
+    .site-header, .nav-tabs, .sheet-btn-primary, .sheet-btn-secondary { display: none !important; }
+    .tab-panel { display: block !important; }
+    .content-wrap { padding: 12px; }
+    .card { break-inside: avoid; border: 1px solid #ddd; background: white; }
+    body::before { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="copied-toast" id="toast">✓ Copied to clipboard</div>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="header-inner">
+    <div class="header-left">
+      <div class="header-logo">TD</div>
+      <div>
+        <div class="header-title">Talent Decoder</div>
+        <div class="header-subtitle">Circuits Implementation Engineer &mdash; Digital Custom Group</div>
+      </div>
+    </div>
+    <span class="header-badge">Apple Silicon</span>
+  </div>
+</header>
+
+<!-- NAV -->
+<nav class="nav-tabs" role="tablist">
+  <div class="nav-tabs-inner">
+    <button class="tab-btn active" onclick="switchTab('market',this)">&#127759; Market Intel</button>
+    <button class="tab-btn" onclick="switchTab('targets',this)">&#127919; Target Companies</button>
+    <button class="tab-btn" onclick="switchTab('pitch',this)">&#127775; Apple Pitch + Sourcing</button>
+    <button class="tab-btn" onclick="switchTab('role',this)">&#128269; Role Breakdown</button>
+    <button class="tab-btn" onclick="switchTab('questions',this)">&#128172; Screening Questions</button>
+    <button class="tab-btn" onclick="switchTab('fluency',this)">&#128200; Fluency Charts</button>
+    <button class="tab-btn" onclick="switchTab('calibration',this)">&#9881; Calibration</button>
+    <button class="tab-btn" onclick="switchTab('livesheet',this)">&#9989; Live Screen Sheet</button>
+    <button class="tab-btn" onclick="switchTab('ats',this)">&#128196; ATS Legend</button>
+  </div>
+</nav>
+
+<div class="content-wrap">
+
+<!-- ============================================================ -->
+<!-- MARKET INTELLIGENCE -->
+<!-- ============================================================ -->
+<div class="tab-panel active" id="tab-market">
+  <div class="page-header">
+    <div class="section-eyebrow">Part 1 of 2 &mdash; Market Intelligence</div>
+    <h1 class="section-title">Market Intelligence</h1>
+    <p class="section-subtitle">Everything a sourcer or recruiter needs to understand the supply landscape before making the first outreach.</p>
+  </div>
+
+  <div class="hero-card">
+    <h2>Role Snapshot: Circuits Implementation Engineer, DCG</h2>
+    <p>This is a mid-level custom silicon engineering role at the center of Apple's most strategically sensitive group. The person hired sets the power-performance-area targets that every CPU, GPU, Neural Engine, and Camera design team at Apple must hit, then tracks those designs from feasibility to GDS.</p>
+    <p>Minimum posted bar: MS + 2 years. Real target bar: MS or PhD + 3 to 5 years with hands-on SRAM or custom circuit ownership at an advanced process node. Level signal: ICT3 to ICT4. The 2-year minimum is a floor, not a target.</p>
+    <p>The most common way a candidate looks qualified but is not: they have done digital RTL, standard-cell P&R, or DRAM work and call it custom circuit experience. That is a different job entirely.</p>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-val">ICT3–4</div>
+        <div class="hero-stat-lbl">Level Signal</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-val">2+ yrs</div>
+        <div class="hero-stat-lbl">Posted Minimum</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-val">3–5 yrs</div>
+        <div class="hero-stat-lbl">Real Target Range</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-val">7nm↓</div>
+        <div class="hero-stat-lbl">Node Requirement</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card card-accent-blue">
+      <div class="card-title">
+        <div class="card-title-icon" style="background:rgba(59,130,246,0.1);">&#127757;</div>
+        Supply &amp; Demand Landscape
+      </div>
+      <ul class="bullet">
+        <li>Custom circuit engineers at 5nm and below are among the scarcest IC profiles on the market. SRAM and register file expertise narrows the pool even further.</li>
+        <li>Pipeline is thin at every company. Most teams hire 1 to 3 people per year into this specialty. Passive candidates dominate; few are actively looking.</li>
+        <li>PhD holders are common but not required. Many SRAM engineers come directly from university research labs.</li>
+        <li>Job titles are deeply inconsistent across companies. "Custom Circuit Designer," "Memory IP Engineer," "SRAM Design Engineer," and "Physical Implementation Engineer" can all describe the same profile.</li>
+        <li>EDA tool proficiency is table stakes. Do not use it as a differentiator in your outreach.</li>
+        <li>Advanced node experience (3nm, 5nm, 7nm) is the real signal. A candidate doing 16nm work is several generations behind what Apple needs.</li>
+        <li>The GenAI wave is pulling talent from mobile/PC silicon teams into AI inference/training accelerator groups at NVIDIA, Google, Amazon, and Microsoft.</li>
+      </ul>
+    </div>
+    <div class="card card-accent-green">
+      <div class="card-title">
+        <div class="card-title-icon" style="background:rgba(16,185,129,0.1);">&#128176;</div>
+        Compensation Context
+      </div>
+      <p style="font-size:13px;color:var(--text3);margin-bottom:16px;">Market estimate for ICT3–4 at this specialty. Use as context, not a commitment.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Component</th><th>Estimated Range</th></tr></thead>
+          <tbody>
+            <tr><td>Total Cash (Base + Bonus)</td><td style="color:var(--green2);font-weight:600;">\$180K – \$260K</td></tr>
+            <tr><td>RSU Grant (4-yr vest, annualized)</td><td style="color:var(--green2);font-weight:600;">\$100K – \$200K+</td></tr>
+            <tr><td>Total Comp (Year 1)</td><td style="color:var(--green2);font-weight:700;">\$220K – \$380K</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="alert alert-green" style="margin-top:16px;">
+        <span class="alert-icon">&#9650;</span>
+        <span><strong style="color:var(--green2);">Equity advantage:</strong> Apple RSUs at ICT4+ with annual refreshes typically beat total comp at Qualcomm, AMD, and most fabless peers over a 4-year horizon. Use this proactively in candidate conversations.</span>
+      </div>
+      <p class="note">Numbers are approximate market data, not Apple internal ranges.</p>
+    </div>
+  </div>
+
+  <div class="card card-accent-purple">
+    <div class="card-title">
+      <div class="card-title-icon" style="background:rgba(139,92,246,0.1);">&#128269;</div>
+      Profile Signals to Prioritize vs. Investigate
+    </div>
+    <div class="grid-2" style="margin-top:8px;">
+      <div>
+        <div class="card-subtitle" style="color:var(--green2);">&#9650; Raise Priority</div>
+        <div class="chip-wrap">
+          <span class="chip chip-green">Multiple tape-outs mentioned</span>
+          <span class="chip chip-green">Named process nodes (N3, N5, 3nm, 5nm)</span>
+          <span class="chip chip-green">FinFET or GAA</span>
+          <span class="chip chip-green">Leakage / yield language</span>
+          <span class="chip chip-green">PPA characterization ownership</span>
+          <span class="chip chip-green">Bit cell / sense amp / SRAM compiler</span>
+          <span class="chip chip-green">Virtuoso / HSPICE / Spectre</span>
+          <span class="chip chip-green">Calibre / PrimeTime / ICC2</span>
+          <span class="chip chip-green">Register file / custom cells</span>
+        </div>
+      </div>
+      <div>
+        <div class="card-subtitle" style="color:var(--red2);">&#9660; Lower Priority — Investigate Before Advancing</div>
+        <div class="chip-wrap">
+          <span class="chip chip-red">FPGA or RTL design only</span>
+          <span class="chip chip-red">Verification or DFT background</span>
+          <span class="chip chip-red">DRAM or packaging only</span>
+          <span class="chip chip-red">Only 28nm+ node experience</span>
+          <span class="chip chip-red">Standard-cell P&R without custom depth</span>
+          <span class="chip chip-red">STA-only physical design</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-accent-cyan">
+    <div class="card-title">
+      <div class="card-title-icon" style="background:rgba(6,182,212,0.1);">&#127979;</div>
+      University Pipeline
+    </div>
+    <p style="font-size:14px;color:var(--text2);margin-bottom:14px;">PhD and MS graduates from these programs are direct pipeline. Check graduation dates and dissertation topics for SRAM, custom circuits, or VLSI design.</p>
+    <div class="chip-wrap">
+      <span class="chip chip-blue">Stanford VLSI</span>
+      <span class="chip chip-blue">MIT MTL</span>
+      <span class="chip chip-blue">Carnegie Mellon</span>
+      <span class="chip chip-blue">UT Austin WNCG</span>
+      <span class="chip chip-blue">UC Berkeley BWRC</span>
+      <span class="chip chip-blue">UC San Diego</span>
+      <span class="chip chip-blue">Georgia Tech</span>
+      <span class="chip chip-blue">University of Michigan</span>
+      <span class="chip chip-blue">Purdue</span>
+      <span class="chip chip-blue">Cornell</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- TARGET COMPANIES -->
+<!-- ============================================================ -->
+<div class="tab-panel" id="tab-targets">
+  <div class="page-header">
+    <div class="section-eyebrow">Part 1 &mdash; Section 2</div>
+    <h1 class="section-title">Target Companies</h1>
+    <p class="section-subtitle">Listed in sourcing priority order. Spend most of your time in Tier 1. Tier 3 is for when Tier 1 and 2 are exhausted.</p>
+  </div>
+
+  <!-- TIER 1 -->
+  <div class="tier-section">
+    <div class="tier-header tier-1-header">
+      <span class="tier-badge-pill tier-1-pill">&#9733; TIER 1</span>
+      <span class="tier-description">Direct Match: Custom Silicon / SoC at Advanced Nodes — spend most of your sourcing time here</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Company</th><th>Why They're Relevant</th><th>What to Look For</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Qualcomm</strong></td><td>Largest mobile SoC team outside Apple. Deep SRAM and custom logic bench. Snapdragon experience maps directly to DCG scope and product context.</td><td>Custom circuits, Kryo CPU memory systems, eMCP / register file, PPA ownership</td></tr>
+          <tr><td><strong>NVIDIA</strong></td><td>Massive custom circuit team for GPU SRAM (L1/L2 caches, register files). Scaling AI chip custom memory. Deep TSMC advanced node experience.</td><td>GPU SRAM, register file design, HBM interface circuits, foundry PDK experience, cache hierarchy</td></tr>
+          <tr><td><strong>AMD</strong></td><td>CPU (Zen) and GPU (RDNA) custom circuits. Strong PPA culture. Long TSMC advanced node history maps well to Apple's manufacturing model.</td><td>Cache hierarchy design, custom standard cells, timing / power sign-off, technology transitions</td></tr>
+          <tr><td><strong>Intel</strong></td><td>Very large custom circuit group. Intel Foundry 18A transition may create outbound talent. Deep device physics culture.</td><td>SRAM compilers, custom logic, leakage optimization, sub-5nm experience where available</td></tr>
+          <tr><td><strong>Google (TPU Team)</strong></td><td>Custom silicon for ML accelerators. Aggressive SRAM scaling on TSMC nodes. Growing team for post-training and inference infrastructure.</td><td>Memory subsystem, systolic array SRAM, power domains, PPA analysis</td></tr>
+          <tr><td><strong>Samsung LSI</strong></td><td>Consumer SoC (Exynos), DRAM-adjacent custom circuits, advanced foundry nodes. US design centers in San Jose and Austin are most relevant.</td><td>Custom cells, SRAM / RF design, PPA analysis, US-based design center experience</td></tr>
+          <tr><td><strong>MediaTek</strong></td><td>Mobile SoC with serious custom circuit teams in US design centers (Austin, San Jose). Strong low-power depth for wearables and mobile.</td><td>SRAM, RF, low-power circuit design, mobile / wearable product context</td></tr>
+          <tr><td><strong>Arm</strong></td><td>IP delivery model means rigorous PPA methodology. CPU / GPU physical IP teams. Engineers have rare cross-licensee technology exposure.</td><td>PPA characterization, PHY design, cache IP, cross-technology node analysis</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TIER 2 -->
+  <div class="tier-section">
+    <div class="tier-header tier-2-header">
+      <span class="tier-badge-pill tier-2-pill">&#9670; TIER 2</span>
+      <span class="tier-description">Strong Adjacent: Relevant Skills, Different Product Context — worth pursuing when Tier 1 is thin</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Company</th><th>Why They're Relevant</th><th>Watch Out For</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Amazon (Graviton / Trainium / Inferentia)</strong></td><td>Fastest-growing custom silicon team. SRAM design for inference chips. TSMC node experience.</td><td>May lack mobile / low-power depth. Data center power budgets differ significantly from mobile.</td></tr>
+          <tr><td><strong>Microsoft (Azure Silicon / Maia / Cobalt)</strong></td><td>Serious custom silicon push. Poaching from Qualcomm, Intel, and AMD. Growing rapidly.</td><td>Early-stage teams. Candidates may have limited tape-out depth. Verify GDS ownership carefully.</td></tr>
+          <tr><td><strong>Tesla (Dojo / FSD Chip)</strong></td><td>Custom SRAM and logic for inference accelerator. Advanced TSMC node. Real tape-out experience.</td><td>Very specific workload focus. May lack breadth across SoC design types.</td></tr>
+          <tr><td><strong>Meta (MTIA)</strong></td><td>AI inference chip. Custom circuits team is growing with emerging SRAM depth.</td><td>Narrow workload, newer team, limited tape-out history vs. Tier 1 companies.</td></tr>
+          <tr><td><strong>Marvell</strong></td><td>Networking and storage SoC. Strong custom circuit culture. Serious SRAM teams in Santa Clara.</td><td>Product context is networking vs. compute. Verify sub-5nm experience.</td></tr>
+          <tr><td><strong>Broadcom</strong></td><td>Very large SoC team. Networking and AI chips. Deep custom circuit bench in Irvine and San Jose.</td><td>Often silo'd work structure. Cross-functional coordination depth may be weaker.</td></tr>
+          <tr><td><strong>IBM Research</strong></td><td>Deep device physics knowledge. Advanced node research. Power architecture custom circuits.</td><td>Research vs. product cadence gap. May need productization onboarding.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TIER 3 -->
+  <div class="tier-section">
+    <div class="tier-header tier-3-header">
+      <span class="tier-badge-pill tier-3-pill">&#9675; TIER 3</span>
+      <span class="tier-description">High-Signal Niche — worth checking when Tier 1 and 2 are exhausted</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Source</th><th>Why They're Worth Checking</th></tr></thead>
+        <tbody>
+          <tr><td><strong>TSMC (US Design Centers)</strong></td><td>Process design kit engineers have deep nanometer device physics. Understand technology node behavior from the inside. Often eager to work on product-level design.</td></tr>
+          <tr><td><strong>GlobalFoundries</strong></td><td>Strong leakage and device physics depth. Less advanced node but excellent fundamentals. Candidates often motivated to move to leading-edge work.</td></tr>
+          <tr><td><strong>Synopsys / Cadence (App Engineering)</strong></td><td>EDA application engineers supporting custom design flows often have breadth across many customers' methodologies. Strong tool knowledge and cross-customer PPA exposure.</td></tr>
+          <tr><td><strong>University Research Labs</strong></td><td>PhD grads doing SRAM / custom circuits research are direct pipeline. Stanford, MIT, UT Austin, Georgia Tech, UC Berkeley, UCSD, CMU, Michigan, Purdue, Cornell.</td></tr>
+          <tr><td><strong>ST Micro / NXP / Renesas</strong></td><td>Embedded / IoT low-power circuit teams. Strong leakage optimization depth. May have node limitations but fundamentals are strong.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- APPLE PITCH + SOURCING -->
+<!-- ============================================================ -->
+<div class="tab-panel" id="tab-pitch">
+  <div class="page-header">
+    <div class="section-eyebrow">Part 1 &mdash; Section 3</div>
+    <h1 class="section-title">Apple Pitch + Sourcing Strategy</h1>
+    <p class="section-subtitle">Match pitch points to what the candidate actually cares about. Listen first. Never use these as a script.</p>
+  </div>
+
+  <div class="alert alert-blue" style="margin-bottom:28px;">
+    <span class="alert-icon">&#128161;</span>
+    <span><strong style="color:var(--blue2);">How to use this section:</strong> Ask candidates in your opener what they are looking for in their next role. Then select the pitch points that map to what they said. A candidate who cares about scope responds to the impact pitch. A candidate who cares about stability responds to the investment pitch. Mismatching the pitch is worse than not pitching at all.</span>
+  </div>
+
+  <div class="pitch-card pitch-p1">
+    <div class="pitch-card-header">
+      <div class="pitch-icon" style="background:rgba(59,130,246,0.12);">&#127758;</div>
+      <div class="pitch-title-text">Impact and Scale</div>
+    </div>
+    <div class="pitch-body">At most companies, a circuits engineer influences one product line. At Apple DCG, the PPA targets this person sets directly shape every CPU, GPU, and Neural Engine across iPhone, Mac, iPad, Watch, and HomePod. Hundreds of millions of devices ship with the outcomes of this work built in. There is no comparable scope anywhere else in the industry.</div>
+  </div>
+
+  <div class="pitch-card pitch-p2">
+    <div class="pitch-card-header">
+      <div class="pitch-icon" style="background:rgba(16,185,129,0.12);">&#128279;</div>
+      <div class="pitch-title-text">Vertical Integration is Unique</div>
+    </div>
+    <div class="pitch-body">Apple designs the chip, the OS, the applications, and the hardware enclosure. Engineers here see how a leakage decision at 3nm affects thermal throttling on a real product in the hands of a real user. No other company offers that closed loop. Candidates from fabless companies that hand off to ODMs will feel the difference immediately.</div>
+  </div>
+
+  <div class="pitch-card pitch-p3">
+    <div class="pitch-card-header">
+      <div class="pitch-icon" style="background:rgba(249,115,22,0.12);">&#9889;</div>
+      <div class="pitch-title-text">Process Node Access</div>
+    </div>
+    <div class="pitch-body">Apple is a lead customer at TSMC on the most advanced nodes commercially available. Work here is at the frontier, not a generation behind. For any engineer who wants to work at the edge of what device physics allows, Apple is one of a very short list of places to do that.</div>
+    <div class="alert alert-orange" style="margin-top:12px;font-size:13px;">
+      <span class="alert-icon">&#9888;</span>
+      <span>Use this for candidates at companies running 16nm or 28nm. Do not over-index for candidates already at NVIDIA or AMD who are on leading nodes.</span>
+    </div>
+  </div>
+
+  <div class="pitch-card pitch-p4">
+    <div class="pitch-card-header">
+      <div class="pitch-icon" style="background:rgba(139,92,246,0.12);">&#128269;</div>
+      <div class="pitch-title-text">Breadth Without Role Fragmentation</div>
+    </div>
+    <div class="pitch-body">At Qualcomm or AMD, a custom circuit engineer may own a very narrow slice for years. At DCG, this implementation engineer touches SRAM, register files, custom logic, and works directly with CPU, GPU, and Neural Engine design teams. The scope accelerates technical development and prevents the early-career trap of becoming a hyper-specialist in one cell type.</div>
+  </div>
+
+  <div class="pitch-card pitch-p5">
+    <div class="pitch-card-header">
+      <div class="pitch-icon" style="background:rgba(16,185,129,0.12);">&#128200;</div>
+      <div class="pitch-title-text">Stability Without Stagnation</div>
+    </div>
+    <div class="pitch-body">For candidates at companies with real layoff risk (Intel restructuring, hyperscaler silicon team pivots) or startup uncertainty, Apple's sustained and growing investment in silicon over more than a decade is a genuine differentiator. The M and A chip roadmap is not going anywhere, and neither is the team that enables it.</div>
+  </div>
+
+  <div class="pitch-card pitch-p6">
+    <div class="pitch-card-header">
+      <div class="pitch-icon" style="background:rgba(234,179,8,0.12);">&#128176;</div>
+      <div class="pitch-title-text">Total Comp Trajectory</div>
+    </div>
+    <div class="pitch-body">Apple RSUs at ICT4 and above, on a 4-year vest with annual refreshes, typically outperform cash-heavy offers from Qualcomm or AMD over time. For candidates doing the 4-year math honestly, the equity trajectory is strong. Lead with this when you know a candidate is comparing Apple against a cash-heavy counteroffer.</div>
+  </div>
+
+  <div class="alert alert-red" style="margin-bottom:28px;">
+    <span class="alert-icon">&#9888;</span>
+    <div><strong style="color:var(--red2);">What NOT to oversell:</strong> Apple moves deliberately. Candidates from fast-moving startups or flat-hierarchy hyperscaler teams sometimes find Apple's process more structured than expected. Acknowledge this honestly if it comes up. The right candidate sees that structure as quality control and rigor, not bureaucracy. If a candidate pushes back hard on process-heaviness, that is a culture-fit signal worth surfacing to the HM.</div>
+  </div>
+
+  <div class="divider"></div>
+  <h2 class="sub-title">Keywords and Sourcing Strategy</h2>
+
+  <div class="grid-2">
+    <div class="card card-accent-blue">
+      <div class="card-title">
+        <div class="card-title-icon" style="background:rgba(59,130,246,0.1);">&#128270;</div>
+        Primary Boolean Terms
+      </div>
+      <div class="chip-wrap">
+        <span class="chip chip-blue">"SRAM design"</span>
+        <span class="chip chip-blue">"register file design"</span>
+        <span class="chip chip-blue">"custom circuit" AND SoC</span>
+        <span class="chip chip-blue">"bit cell"</span>
+        <span class="chip chip-blue">"sense amplifier"</span>
+        <span class="chip chip-blue">"memory compiler"</span>
+        <span class="chip chip-blue">"PPA" AND "custom"</span>
+        <span class="chip chip-blue">"leakage optimization"</span>
+        <span class="chip chip-blue">"nanometer" AND "implementation"</span>
+        <span class="chip chip-blue">"GDS" AND "SRAM"</span>
+        <span class="chip chip-blue">"feasibility" AND "tape-out"</span>
+        <span class="chip chip-blue">"device physics"</span>
+      </div>
+    </div>
+    <div class="card card-accent-yellow">
+      <div class="card-title">
+        <div class="card-title-icon" style="background:rgba(234,179,8,0.1);">&#127981;</div>
+        Node-Specific Terms
+      </div>
+      <div class="chip-wrap">
+        <span class="chip chip-yellow">5nm OR N5</span>
+        <span class="chip chip-yellow">3nm OR N3</span>
+        <span class="chip chip-yellow">7nm OR N7</span>
+        <span class="chip chip-yellow">FinFET</span>
+        <span class="chip chip-yellow">GAA</span>
+        <span class="chip chip-yellow">TSMC advanced</span>
+        <span class="chip chip-yellow">EUV</span>
+        <span class="chip chip-yellow">sub-5nm</span>
+      </div>
+      <div style="margin-top:18px;" class="card-subtitle">EDA Tool Terms</div>
+      <div class="chip-wrap">
+        <span class="chip chip-purple">Virtuoso</span>
+        <span class="chip chip-purple">HSPICE</span>
+        <span class="chip chip-purple">Spectre</span>
+        <span class="chip chip-purple">Calibre</span>
+        <span class="chip chip-purple">PrimeTime</span>
+        <span class="chip chip-purple">Innovus</span>
+        <span class="chip chip-purple">ICC2</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-accent-green" style="margin-top:4px;">
+    <div class="card-title">
+      <div class="card-title-icon" style="background:rgba(16,185,129,0.1);">&#128196;</div>
+      Sample Boolean Search String
+    </div>
+    <div class="boolean-block">
+      (<span class="term">"SRAM design"</span> <span class="op">OR</span> <span class="term">"register file"</span> <span class="op">OR</span> <span class="term">"custom circuit"</span> <span class="op">OR</span> <span class="term">"bit cell"</span> <span class="op">OR</span> <span class="term">"sense amplifier"</span>)<br>
+      <span class="op">AND</span> (<span class="term">"SoC"</span> <span class="op">OR</span> <span class="term">"system on chip"</span>)<br>
+      <span class="op">AND</span> (<span class="term">"5nm"</span> <span class="op">OR</span> <span class="term">"3nm"</span> <span class="op">OR</span> <span class="term">"7nm"</span> <span class="op">OR</span> <span class="term">"N3"</span> <span class="op">OR</span> <span class="term">"N5"</span> <span class="op">OR</span> <span class="term">"FinFET"</span> <span class="op">OR</span> <span class="term">"GAA"</span>)<br>
+      <span class="op">AND</span> (<span class="term">"PPA"</span> <span class="op">OR</span> <span class="term">"leakage"</span> <span class="op">OR</span> <span class="term">"tape-out"</span> <span class="op">OR</span> <span class="term">"GDS"</span>)
+    </div>
+    <p class="note">Paste directly into LinkedIn Recruiter keyword field. Adjust node terms based on what the HM confirms is the minimum acceptable node.</p>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- ROLE BREAKDOWN -->
+<!-- ============================================================ -->
+<div class="tab-panel" id="tab-role">
+  <div class="page-header">
+    <div class="section-eyebrow">Part 2 &mdash; Sections 1 &amp; 2</div>
+    <h1 class="section-title">Role Breakdown + Hard Gates</h1>
+    <p class="section-subtitle">What this role really is, and the non-negotiables that end the conversation early.</p>
+  </div>
+
+  <div class="card card-accent-blue">
+    <div class="card-title">
+      <div class="card-title-icon" style="background:rgba(59,130,246,0.1);">&#127919;</div>
+      What This Role Really Is
+    </div>
+    <p style="font-size:15px;color:var(--text2);margin-bottom:14px;line-height:1.7;">This is a custom circuit implementation engineer who sets the power-performance-area targets that the rest of Apple's silicon design organization must hit, and then tracks those designs through the full development cycle to make sure they land. It sits at the intersection of circuit design, process technology, and cross-functional program management.</p>
+    <p style="font-size:15px;color:var(--text2);margin-bottom:14px;line-height:1.7;">The level is MS-plus mid-level industry experience, likely targeting someone 3 to 5 years in despite the 2-year minimum. This is not a pure hands-on builder role and not a pure PM role. It requires someone who can do both and who can credibly set targets that design teams have to accept.</p>
+    <div class="alert alert-red">
+      <span class="alert-icon">&#9888;</span>
+      <div><strong style="color:var(--red2);">Top Disqualifier:</strong> The most common way a candidate looks qualified but is not: they have done digital RTL design, standard-cell P&R, or DRAM / packaging work and present it as custom circuit experience. That is a completely different engineering discipline. Ask before you assume.</div>
+    </div>
+  </div>
+
+  <h2 class="sub-title">Hard Gates</h2>
+  <p style="font-size:14px;color:var(--text2);margin-bottom:20px;">If a candidate fails any of these, do not pass them through regardless of how impressive they sound in other areas.</p>
+
+  <ul class="gate-list">
+    <li class="gate-item">
+      <div class="gate-number">1</div>
+      <div class="gate-text">
+        <strong>MS or higher in EE, CE, or closely related field</strong>
+        <span>Minimum posted requirement. No exceptions at the screen stage. Flag for HM only if an extraordinary candidate has BS plus 8+ years and everything else is exceptional.</span>
+      </div>
+    </li>
+    <li class="gate-item">
+      <div class="gate-number">2</div>
+      <div class="gate-text">
+        <strong>Hands-on custom circuit or SRAM / register file design experience</strong>
+        <span>Not digital RTL. Not verification. Not standard-cell physical design. Must have personally designed bit cells, sense amplifiers, wordline drivers, or equivalent full-custom structures. Must describe transistor-level decisions they made personally.</span>
+      </div>
+    </li>
+    <li class="gate-item">
+      <div class="gate-number">3</div>
+      <div class="gate-text">
+        <strong>Advanced node experience — 7nm or below</strong>
+        <span>7nm is the minimum. 5nm or 3nm is preferred. 16nm with a clear trajectory toward advanced node is borderline and should be flagged for HM input. No experience below 28nm is a screen-out.</span>
+      </div>
+    </li>
+    <li class="gate-item">
+      <div class="gate-number">4</div>
+      <div class="gate-text">
+        <strong>PPA analysis or target-setting experience in a design cycle</strong>
+        <span>This role is not just build. It is define and track. Candidate must speak to generating PPA data or setting PPA targets from personal ownership, not just receiving targets handed to them.</span>
+      </div>
+    </li>
+    <li class="gate-item">
+      <div class="gate-number">5</div>
+      <div class="gate-text">
+        <strong>Logistics: location, work authorization, compensation alignment</strong>
+        <span>Confirm on-site availability for Cupertino / San Jose. Confirm work authorization status. Confirm compensation expectations align with posted or discussed range before advancing in the loop.</span>
+      </div>
+    </li>
+  </ul>
+</div>
+
+<!-- ============================================================ -->
+<!-- SCREENING QUESTIONS -->
+<!-- ============================================================ -->
+<div class="tab-panel" id="tab-questions">
+  <div class="page-header">
+    <div class="section-eyebrow">Part 2 &mdash; Sections 3 &amp; 8</div>
+    <h1 class="section-title">Screening Questions</h1>
+    <p class="section-subtitle">Use opening questions first to warm the call and place the candidate before going gate-by-gate.</p>
+  </div>
+
+  <h2 class="sub-title">Opening Questions</h2>
+  <p style="font-size:14px;color:var(--text2);margin-bottom:24px;">Use these first. They surface where a candidate sits on the fluency scales without revealing you are using a rubric.</p>
+
+  <div class="oq-card">
+    <div class="oq-num">Opening Question 1</div>
+    <div class="oq-q">"Before I walk you through the role, I'd love to hear in your own words what kind of work you're most known for on your current team. What do people come to you for?"</div>
+    <div class="oq-reveal">What it reveals: Whether the candidate's self-description is custom-circuit-centric or drifts toward digital design, verification, or architecture. Strong candidates lead with transistor-level or memory-specific language without prompting. "My manager comes to me" vs. "the design teams across the SoC come to me" is a level signal.</div>
+  </div>
+
+  <div class="oq-card">
+    <div class="oq-num">Opening Question 2</div>
+    <div class="oq-q">"What's the most technically risky design decision you've made or recommended in the last year or two, and how did it turn out?"</div>
+    <div class="oq-reveal">What it reveals: Technical ownership and judgment. Places the candidate on the custom circuit vs. system-level fluency scale based on how transistor-level the "risk" they describe actually is. Strong candidates frame risk in terms of power, performance, area, or yield tradeoffs. Weak candidates describe a schedule risk or a tooling issue.</div>
+  </div>
+
+  <div class="oq-card">
+    <div class="oq-num">Opening Question 3</div>
+    <div class="oq-q">"When you think about the next chapter of your career, what kind of technical problems do you want to be working on, and what's prompting the timing?"</div>
+    <div class="oq-reveal">What it reveals: Motivation authenticity and whether this role is a natural next step. A candidate who says "I want to be closer to the technology decisions that shape a product" maps directly to what DCG does. Also surfaces whether they are passively entertaining calls or actively looking, which affects urgency and close strategy.</div>
+  </div>
+
+  <h2 class="sub-title" style="margin-top:40px;">Gate and Competency Questions</h2>
+
+  <div class="q-block gate-q">
+    <div class="q-label gate">&#128274; Gate: Education + Background</div>
+    <div class="q-text">Walk me through your educational background and how it connects to custom circuit design.</div>
+    <div class="q-cue">Listen for: MS or PhD in EE or CE. Bonus if coursework or research specifically in VLSI, memory design, or device physics. Weak: general CS or software background presenting a pivot. Note but do not gate-out if industry experience is strong.</div>
+  </div>
+
+  <div class="q-block gate-q">
+    <div class="q-label gate">&#128274; Gate: Custom Circuit vs. Digital Design (Critical Disambiguation)</div>
+    <div class="q-text">Can you describe a circuit you personally designed, not at the block level but at the transistor or cell level, and walk me through the key decisions you made?</div>
+    <div class="q-cue">Listen for: Specific transistor-level decisions: sizing, leakage vs. drive strength tradeoffs, sense amp topology selection, bit cell choice, write assist circuits. Strong candidates name specific structures unprompted and use "I" naturally. Weak: describes RTL blocks, standard-cell timing closure, or DFT work. If they say "custom" but then describe P&R of standard cells, that is a screen-out signal. Probe once if unclear before calling it.</div>
+  </div>
+
+  <div class="q-block gate-q">
+    <div class="q-label gate">&#128274; Gate: SRAM / Memory Design Depth</div>
+    <div class="q-text">What is your experience with SRAM or register file design specifically? What was the hardest problem you had to solve in a memory design?</div>
+    <div class="q-cue">Listen for: Named SRAM structures (6T, 8T, bit cell array, peripheral circuits), specific design challenges (read / write stability, voltage scaling, yield at advanced nodes, assist circuit design). Strong candidates describe tradeoffs they personally navigated. Weak: describes memory from a microarchitecture perspective only (hit rates, latency) without transistor-level understanding.</div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">Competency: PPA Analysis + Target Setting</div>
+    <div class="q-text">Describe a time you were responsible for defining or defending a PPA target. How did you arrive at the target, and what happened when a design team pushed back?</div>
+    <div class="q-cue">Listen for: Methodology behind target-setting (simulation data, characterization sweeps, benchmarking against prior nodes), first-person ownership language ("I set," "I defined," "I negotiated"), and experience handling pushback from peer design teams. Weak: only consumed PPA data rather than generated it; describes PPA as a number handed to them from architecture.</div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">Competency: PPA Analysis (Follow-up)</div>
+    <div class="q-text">How have you used layout and simulation together to establish PPA trends across technology nodes?</div>
+    <div class="q-cue">Listen for: Specific tools named (HSPICE, Spectre, Virtuoso, Calibre), extraction flows, parametric sweeps, corner analysis. Strong candidates describe a methodology they personally own. Weak: describes running pre-existing testbenches without describing what design decisions followed from the data.</div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">Competency: Design Cycle Ownership</div>
+    <div class="q-text">Tell me about a design you tracked from early feasibility all the way through to GDS. What was your specific role at each phase?</div>
+    <div class="q-cue">Listen for: How their role changed across the cycle: from defining what gets built, to spec closure, to tracking schedules and dependencies, to signoff. Strong candidates describe handoffs, cross-team dependencies, and something that almost went wrong. Weak: describes only one phase, or describes it from a spectator position.</div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">Competency: Cross-Functional Collaboration</div>
+    <div class="q-text">Describe a time you had to align multiple design teams, for example a CPU team and a memory team, on a spec or technical decision. How did you get them to agreement?</div>
+    <div class="q-cue">Listen for: Specific examples of technical influence across org boundaries. Strong candidates describe building the technical case and navigating disagreement. Weak: describes escalating to a manager or waiting for someone else to resolve the conflict. DCG requires genuine cross-team technical ownership.</div>
+  </div>
+
+  <div class="q-block">
+    <div class="q-label">Competency: Device Physics + Technology Node</div>
+    <div class="q-text">How do you think about the interaction between technology node and circuit behavior, specifically around leakage? What changes as you move to a new node, and how does that affect your design decisions?</div>
+    <div class="q-cue">Listen for: Named leakage mechanisms (subthreshold, gate oxide, DIBL, GIDL), how they change from FinFET to planar to GAA, and how the candidate adjusts circuit topology or assist schemes in response. Strong: talks about specific node transitions they personally navigated. Weak: gives a textbook answer without connecting it to real decisions.</div>
+  </div>
+
+  <div class="q-block" style="border-left-color:var(--text3);opacity:0.8;">
+    <div class="q-label" style="color:var(--text3);background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.1);">Logistics Gates (Quick Confirmations)</div>
+    <div class="q-text">Are you able to work on-site in [location]? / Do you have current authorization to work in the US, or will you require visa sponsorship? / The posted range for this role is [X] — does that align with your expectations?</div>
+    <div class="q-cue">These are confirmations, not evaluations. Get them early and clearly. A strong technical candidate who cannot clear logistics is still a pass at the screen stage. Note visa type if sponsorship is needed.</div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- FLUENCY CHARTS -->
+<!-- ============================================================ -->
+<div class="tab-panel" id="tab-fluency">
+  <div class="page-header">
+    <div class="section-eyebrow">Part 2 &mdash; Section 4</div>
+    <h1 class="section-title">Fluency Charts</h1>
+    <p class="section-subtitle">Each toggle describes what a given level sounds like on a call. Vague, borrowed, or buzzword-heavy language scores lower. Specific, unprompted, lived-in detail scores higher.</p>
+  </div>
+
+  <div class="toggle-ref" style="margin-bottom:28px;">
+    <div class="tr-item"><span class="tr-dot" style="background:#6b7280;"></span><strong style="color:#9ca3af;">F</strong>&nbsp;Knows concepts; no owned work</div>
+    <div class="tr-item"><span class="tr-dot" style="background:var(--orange);"></span><strong style="color:var(--orange2);">I</strong>&nbsp;Contributed; did not lead</div>
+    <div class="tr-item"><span class="tr-dot" style="background:var(--green);"></span><strong style="color:var(--green2);">P</strong>&nbsp;Personally owned; describes tradeoffs</div>
+    <div class="tr-item"><span class="tr-dot" style="background:var(--blue);"></span><strong style="color:var(--blue2);">A</strong>&nbsp;Led; navigated complexity; multi-cycle depth</div>
+    <div class="tr-item"><span class="tr-dot" style="background:var(--purple);"></span><strong style="color:var(--purple2);">E</strong>&nbsp;Defined methodology; org-level impact</div>
+  </div>
+
+  <!-- COMP 1 -->
+  <div class="fluency-card">
+    <div class="fluency-header">
+      <span class="fluency-title">1. Custom Circuit Design (SRAM / Register File / Full-Custom)</span>
+      <span class="gate-tag tag-gate">Hard Gate</span>
+      <span style="font-size:12px;color:var(--text3);">Minimum: <span style="color:var(--green2);font-weight:700;">Proficient</span></span>
+    </div>
+    <div class="fluency-grid">
+      <div class="fluency-cell f">
+        <div class="fluency-level">Foundational</div>
+        <div class="fluency-desc">Knows SRAM exists. Can describe a 6T cell from coursework. Has not personally owned a custom design. Says "I worked on a team that did SRAM." Cannot describe topology decisions they made.</div>
+      </div>
+      <div class="fluency-cell i">
+        <div class="fluency-level">Intermediate</div>
+        <div class="fluency-desc">Has contributed to custom design work: ran simulations, modified existing bit cells, assisted in layout. Did not lead. Can describe what a sense amplifier does but not topology choices they made. Uses "we" almost exclusively.</div>
+      </div>
+      <div class="fluency-cell p">
+        <div class="fluency-level">Proficient ✓</div>
+        <div class="fluency-desc">Has personally designed or significantly modified custom SRAM or peripheral circuits at a real process node. Describes tradeoffs at sizing, topology, or voltage level. Uses "I" naturally. Can describe a design that taped out.</div>
+      </div>
+      <div class="fluency-cell a">
+        <div class="fluency-level">Advanced</div>
+        <div class="fluency-desc">Has owned full custom memory design from bit cell architecture through GDS at 7nm or below. Speaks to yield, assist circuits, multi-port structures, or compiler-generated designs. Navigated technology transitions. Defended design choices to senior engineers.</div>
+      </div>
+      <div class="fluency-cell e">
+        <div class="fluency-level">Expert</div>
+        <div class="fluency-desc">Has defined custom circuit methodology used by a team or product line. Has invented or adapted circuit techniques for novel technology constraints. Publications, patents, or IP contributions may appear. Views circuit design as a lens through which all technology decisions are made.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMP 2 -->
+  <div class="fluency-card">
+    <div class="fluency-header">
+      <span class="fluency-title">2. PPA Analysis and Target Setting</span>
+      <span class="gate-tag tag-gate">Hard Gate</span>
+      <span style="font-size:12px;color:var(--text3);">Minimum: <span style="color:var(--green2);font-weight:700;">Proficient</span></span>
+    </div>
+    <div class="fluency-grid">
+      <div class="fluency-cell f">
+        <div class="fluency-level">Foundational</div>
+        <div class="fluency-desc">Knows what PPA stands for. Understands conceptually there are tradeoffs. Cannot describe generating PPA data from scratch. Receives targets; does not set them.</div>
+      </div>
+      <div class="fluency-cell i">
+        <div class="fluency-level">Intermediate</div>
+        <div class="fluency-desc">Has run PPA characterization using existing flows: extracted data, ran corners, generated reports. Did not set targets; received them. Can describe data produced but not how it influenced decisions downstream.</div>
+      </div>
+      <div class="fluency-cell p">
+        <div class="fluency-level">Proficient ✓</div>
+        <div class="fluency-desc">Has contributed to target-setting by providing analysis that informed targets or by setting targets for a sub-block. Describes how simulation, layout, and historical data justify a number. Can speak to a case where a target was challenged.</div>
+      </div>
+      <div class="fluency-cell a">
+        <div class="fluency-level">Advanced</div>
+        <div class="fluency-desc">Has set PPA targets for a major block or product feature. Worked with architecture and design teams to negotiate and defend feasibility. Describes cases where designs missed a target and how they resolved it. Speaks in tradeoffs, not just data outputs.</div>
+      </div>
+      <div class="fluency-cell e">
+        <div class="fluency-level">Expert</div>
+        <div class="fluency-desc">Has defined PPA target-setting methodology for a product line or technology node transition. Has created frameworks used by others. Has represented PPA tradeoffs at product planning or executive-level discussions.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMP 3 -->
+  <div class="fluency-card">
+    <div class="fluency-header">
+      <span class="fluency-title">3. Design Cycle Ownership (Feasibility Through GDS)</span>
+      <span class="gate-tag tag-gate">Hard Gate</span>
+      <span style="font-size:12px;color:var(--text3);">Minimum: <span style="color:var(--green2);font-weight:700;">Proficient</span></span>
+    </div>
+    <div class="fluency-grid">
+      <div class="fluency-cell f">
+        <div class="fluency-level">Foundational</div>
+        <div class="fluency-desc">Understands chip design has phases. Has participated in one phase. Cannot describe owning anything end-to-end. Describes the design cycle from a spectator position.</div>
+      </div>
+      <div class="fluency-cell i">
+        <div class="fluency-level">Intermediate</div>
+        <div class="fluency-desc">Has worked within a design cycle in a defined role. Understands dependencies between phases but has not managed them. Describes handoffs they participated in but not ones they drove. Role was reactive, not proactive.</div>
+      </div>
+      <div class="fluency-cell p">
+        <div class="fluency-level">Proficient ✓</div>
+        <div class="fluency-desc">Has tracked a custom design block from feasibility through pre-GDS signoff. Describes their role at each phase. Names specific milestones or reviews they led. Can describe something that almost went wrong and what they did about it.</div>
+      </div>
+      <div class="fluency-cell a">
+        <div class="fluency-level">Advanced</div>
+        <div class="fluency-desc">Has owned multiple blocks or a full custom design through a complete tape-out. Managed schedule, spec closure, and cross-team dependencies. Describes post-silicon correlation to pre-silicon predictions. Has a cycle that hit real challenges and describes resolution clearly.</div>
+      </div>
+      <div class="fluency-cell e">
+        <div class="fluency-level">Expert</div>
+        <div class="fluency-desc">Has led design cycle strategy for a custom design program: defining what gets built, sequencing work, coordinating across teams at the program level. Tape-out ownership across multiple product generations.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMP 4 -->
+  <div class="fluency-card">
+    <div class="fluency-header">
+      <span class="fluency-title">4. Device Physics and Technology Node Understanding</span>
+      <span class="gate-tag tag-gate">Hard Gate</span>
+      <span style="font-size:12px;color:var(--text3);">Minimum: <span style="color:var(--orange2);font-weight:700;">Intermediate</span> (Proficient preferred)</span>
+    </div>
+    <div class="fluency-grid">
+      <div class="fluency-cell f">
+        <div class="fluency-level">Foundational</div>
+        <div class="fluency-desc">Can describe FinFET vs. planar at a high level. Knows leakage is a problem. Cannot connect device physics to specific circuit decisions they have made. Textbook knowledge only.</div>
+      </div>
+      <div class="fluency-cell i">
+        <div class="fluency-level">Intermediate ✓</div>
+        <div class="fluency-desc">Understands key leakage mechanisms by name. Can describe generally how they affect circuit design. Has used technology files and PDKs. Has not navigated a technology transition or modified circuits based on technology-specific behavior.</div>
+      </div>
+      <div class="fluency-cell p">
+        <div class="fluency-level">Proficient</div>
+        <div class="fluency-desc">Has navigated at least one technology node transition and describes specific circuit changes made in response. Names leakage mechanisms in context of real decisions. Can describe how a SPICE model parameter affected a design choice they made.</div>
+      </div>
+      <div class="fluency-cell a">
+        <div class="fluency-level">Advanced</div>
+        <div class="fluency-desc">Deep understanding of how device behavior at 7nm, 5nm, or 3nm interacts with circuit topology, sizing, and reliability. Has worked with foundry engineers. Describes designing to a technology's strengths and architecting around its limitations.</div>
+      </div>
+      <div class="fluency-cell e">
+        <div class="fluency-level">Expert</div>
+        <div class="fluency-desc">Has co-developed or critically reviewed PDK or technology characterization data. Has contributed to technology node selection decisions. Speaks to emerging device structures (GAA, CFET) with design-level fluency and first-person experience.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMP 5 -->
+  <div class="fluency-card">
+    <div class="fluency-header">
+      <span class="fluency-title">5. Cross-Functional Collaboration and Technical Influence</span>
+      <span class="gate-tag tag-support">Supporting</span>
+      <span style="font-size:12px;color:var(--text3);">Minimum: <span style="color:var(--orange2);font-weight:700;">Intermediate</span> (Proficient preferred)</span>
+    </div>
+    <div class="fluency-grid">
+      <div class="fluency-cell f">
+        <div class="fluency-level">Foundational</div>
+        <div class="fluency-desc">Works within own team effectively. Limited experience influencing other teams. Describes collaboration as "communicating updates." Does not describe driving outcomes across organizational boundaries.</div>
+      </div>
+      <div class="fluency-cell i">
+        <div class="fluency-level">Intermediate ✓</div>
+        <div class="fluency-desc">Has worked with adjacent teams: given specs to layout, received requirements from architecture. Participated in cross-functional design reviews. Describes collaboration as process-following rather than outcome-driving.</div>
+      </div>
+      <div class="fluency-cell p">
+        <div class="fluency-level">Proficient</div>
+        <div class="fluency-desc">Has independently driven alignment between two or more teams on a technical decision. Describes building the technical case, managing conflicting priorities, and reaching resolution. Owns the outcome, not just the communication.</div>
+      </div>
+      <div class="fluency-cell a">
+        <div class="fluency-level">Advanced</div>
+        <div class="fluency-desc">Routinely serves as the technical interface between teams. Has navigated organizational tension around schedule, spec, or PPA tradeoffs. Described by others as the go-to person for cross-team technical issues that are stuck.</div>
+      </div>
+      <div class="fluency-cell e">
+        <div class="fluency-level">Expert</div>
+        <div class="fluency-desc">Has designed or improved cross-functional processes. Influences org-level decisions about how teams collaborate on silicon programs. Teaches others how to navigate cross-functional technical issues effectively.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- CALIBRATION -->
+<!-- ============================================================ -->
+<div class="tab-panel" id="tab-calibration">
+  <div class="page-header">
+    <div class="section-eyebrow">Part 2 &mdash; Sections 5 &amp; 6</div>
+    <h1 class="section-title">Calibration Guidance</h1>
+    <p class="section-subtitle">
+    </p>
+  </div>
+
+  <div class="table-wrap" style="margin-bottom:28px;">
+    <table>
+      <thead>
+        <tr><th>Competency</th><th>Minimum to Advance</th><th>Type</th><th>Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Custom Circuit Design</strong></td>
+          <td><span class="min-badge min-p">Proficient</span></td>
+          <td><span class="gate-tag tag-gate">Hard Gate</span></td>
+          <td>Must have personally designed or significantly owned a custom SRAM or circuit structure. No exceptions.</td>
+        </tr>
+        <tr>
+          <td><strong>PPA Analysis + Target Setting</strong></td>
+          <td><span class="min-badge min-p">Proficient</span></td>
+          <td><span class="gate-tag tag-gate">Hard Gate</span></td>
+          <td>Must speak to generating PPA data, not just consuming it. "I received the targets" is a fail.</td>
+        </tr>
+        <tr>
+          <td><strong>Design Cycle Ownership</strong></td>
+          <td><span class="min-badge min-p">Proficient</span></td>
+          <td><span class="gate-tag tag-gate">Hard Gate</span></td>
+          <td>Must have tracked a design through multiple phases with personal accountability. Spectator at all phases is a fail.</td>
+        </tr>
+        <tr>
+          <td><strong>Device Physics / Technology Node</strong></td>
+          <td><span class="min-badge min-i">Intermediate</span> (Proficient preferred)</td>
+          <td><span class="gate-tag tag-gate">Hard Gate</span></td>
+          <td>Foundational is a screen-out. Intermediate with strong custom circuit depth is borderline — flag for HM.</td>
+        </tr>
+        <tr>
+          <td><strong>Cross-Functional Collaboration</strong></td>
+          <td><span class="min-badge min-i">Intermediate</span> (Proficient preferred)</td>
+          <td><span class="gate-tag tag-support">Supporting</span></td>
+          <td>Not a standalone gate. Foundational combined with Proficient on all gates is a flag, not a pass.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid-2">
+    <div class="card" style="background:rgba(139,92,246,0.06);border-color:rgba(139,92,246,0.2);">
+      <div class="card-title" style="color:var(--purple2);">
+        <div class="card-title-icon" style="background:rgba(139,92,246,0.12);">&#128200;</div>
+        Over-Leveled Signal
+      </div>
+      <p style="font-size:14px;color:var(--text2);margin-bottom:12px;line-height:1.6;">If a candidate rates Advanced or Expert across all five competencies — especially if they describe owning design methodology, leading multi-block programs, or representing silicon at product planning level — do not screen them out.</p>
+      <p style="font-size:14px;color:var(--text2);margin-bottom:14px;">Flag as a potential ICT5 or senior IC conversation and route to the HM with this note:</p>
+      <div style="background:rgba(139,92,246,0.08);border-radius:8px;padding:14px;font-size:13px;font-style:italic;color:var(--purple2);border:1px solid rgba(139,92,246,0.2);">
+        "Candidate may be over-leveled for posted req. Recommend HM conversation about scope alignment before advancing the loop."
+      </div>
+    </div>
+    <div class="card" style="background:rgba(249,115,22,0.06);border-color:rgba(249,115,22,0.2);">
+      <div class="card-title" style="color:var(--orange2);">
+        <div class="card-title-icon" style="background:rgba(249,115,22,0.12);">&#9888;</div>
+        The RTL Trap
+      </div>
+      <p style="font-size:14px;color:var(--text2);margin-bottom:12px;line-height:1.6;">If a candidate fluently describes RTL coding, standard-cell P&R, STA, or DFT — but cannot describe transistor-level custom design when directly asked — do not advance regardless of how impressive the rest of the profile sounds.</p>
+      <p style="font-size:14px;color:var(--text2);line-height:1.6;">This is a fundamentally different job. It is not a gap that closes in the first few months. Screen out and note the reason clearly in ATS so the candidate can be considered for digital implementation roles if those open.</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:8px;">
+    <div class="card-title">
+      <div class="card-title-icon" style="background:rgba(59,130,246,0.1);">&#127919;</div>
+      Mixed Profile Guidance
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Profile Type</th><th>What to Do</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>Intermediate on Custom Circuit, Expert on PPA + Device Physics</strong></td>
+            <td>Worth a HM conversation. Circuit depth may be developable given strength in PPA methodology and device physics. Do not screen out unilaterally.</td>
+          </tr>
+          <tr>
+            <td><strong>Proficient on all gates, Foundational on XFN Collaboration</strong></td>
+            <td>Flag as a growth area but do not screen out on this alone. Cross-functional skill is learnable; custom circuit depth is not.</td>
+          </tr>
+          <tr>
+            <td><strong>All gates at Proficient, node experience is 16nm only</strong></td>
+            <td>Flag for HM. Do not self-decide. The HM may have context on team capacity to absorb a node transition ramp.</td>
+          </tr>
+          <tr>
+            <td><strong>Strong analog / mixed-signal, SRAM ownership unclear</strong></td>
+            <td>Route to HM with a note. Analog depth can be a strength. Whether it applies to DCG's needs is an HM judgment, not a screen-stage judgment.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h2 class="sub-title">Bonus Flags</h2>
+  <p style="font-size:14px;color:var(--text2);margin-bottom:20px;">Note when present. Never screen out when absent. These are never a standalone pass reason.</p>
+
+  <div class="card">
+    <ul class="gate-list">
+      <li class="gate-item" style="border-left-color:var(--orange);">
+        <div class="gate-number" style="background:linear-gradient(135deg,var(--orange),var(--yellow));">&#9733;</div>
+        <div class="gate-text">
+          <strong>Cache design / architecture and memory hierarchy knowledge <span class="gate-tag tag-priority" style="font-size:10px;padding:2px 8px;">Prioritize</span></strong>
+          <span>Closest bonus to a core skill. A candidate with this plus Proficient custom circuit depth is notably stronger for the cross-functional scope of the role.</span>
+        </div>
+      </li>
+      <li class="gate-item" style="border-left-color:var(--blue);">
+        <div class="gate-number" style="background:linear-gradient(135deg,var(--blue),var(--indigo));">+</div>
+        <div class="gate-text">
+          <strong>Project or people leadership experience</strong>
+          <span>Signals readiness for senior IC or management track. Note if present but never a gate.</span>
+        </div>
+      </li>
+      <li class="gate-item" style="border-left-color:var(--blue);">
+        <div class="gate-number" style="background:linear-gradient(135deg,var(--blue),var(--indigo));">+</div>
+        <div class="gate-text">
+          <strong>Scripting experience (Python, Perl, Tcl)</strong>
+          <span>Practical accelerator for design automation and data analysis tasks. Note if present.</span>
+        </div>
+      </li>
+      <li class="gate-item" style="border-left-color:var(--purple);">
+        <div class="gate-number" style="background:linear-gradient(135deg,var(--purple),var(--pink));">+</div>
+        <div class="gate-text">
+          <strong>ML / Gen AI applied to circuit design or EDA</strong>
+          <span>Emerging. Maps to the JD's explicit "plus" call-out. Weight lightly. Do not let it compensate for missing core competencies.</span>
+        </div>
+      </li>
+      <li class="gate-item" style="border-left-color:var(--cyan);">
+        <div class="gate-number" style="background:linear-gradient(135deg,var(--cyan),var(--blue));">+</div>
+        <div class="gate-text">
+          <strong>Memory compiler experience</strong>
+          <span>Directly relevant to SRAM work in DCG. Slightly higher weight than scripting or ML. Note clearly when present.</span>
+        </div>
+      </li>
+      <li class="gate-item" style="border-left-color:var(--green);">
+        <div class="gate-number" style="background:linear-gradient(135deg,var(--green),var(--teal));">+</div>
+        <div class="gate-text">
+          <strong>Post-silicon correlation / lab bring-up experience</strong>
+          <span>Rare and valuable. Shows the candidate has seen the full loop from design intent to silicon reality.</span>
+        </div>
+      </li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- LIVE SCREEN SHEET -->
+<!-- ============================================================ -->
+<div class="tab-panel" id="tab-livesheet">
+  <div class="page-header">
+    <div class="section-eyebrow">Part 2 &mdash; Section 7</div>
+    <h1 class="section-title">Live Screen Sheet</h1>
+    <p class="section-subtitle">Mark up during the call. No open-text fields except candidate info. Select and check only.</p>
+  </div>
+
+  <div class="screen-sheet-wrap">
+    <div class="screen-sheet">
+
+      <!-- SHEET HEADER -->
+      <div class="sheet-header">
+        <h2>CIRCUITS IMPLEMENTATION ENGINEER &mdash; DCG</h2>
+        <p>Apple Silicon Technologies &bull; Live Screening Sheet &bull; <span id="screen-date"></span></p>
+        <div class="sheet-meta">
+          <span>Candidate: <span id="cand-display" style="color:var(--blue2);font-weight:600;">_______________</span></span>
+          <span>Recruiter: <span id="recr-display" style="color:var(--blue2);font-weight:600;">_______________</span></span>
+        </div>
+      </div>
+
+      <!-- CANDIDATE INFO -->
+      <div class="sheet-section">
+        <div class="sheet-section-title">Candidate Info</div>
+        <div class="info-grid">
+          <div class="info-field">
+            <label>Candidate Name</label>
+            <input type="text" id="cand-name" placeholder="Enter name" oninput="document.getElementById('cand-display').textContent = this.value || '_______________'" />
+          </div>
+          <div class="info-field">
+            <label>Recruiter Name</label>
+            <input type="text" id="recr-name" placeholder="Enter name" oninput="document.getElementById('recr-display').textContent = this.value || '_______________'" />
+          </div>
+          <div class="info-field">
+            <label>Current Company</label>
+            <input type="text" placeholder="Company" />
+          </div>
+          <div class="info-field">
+            <label>Current Title</label>
+            <input type="text" placeholder="Title" />
+          </div>
+        </div>
+      </div>
+
+      <!-- LOGISTICS GATES -->
+      <div class="sheet-section">
+        <div class="sheet-section-title">Logistics Gates &mdash; All must be checked to advance</div>
+        <div class="check-row">
+          <label><input type="checkbox" /> MS or higher in EE / CE or closely related field confirmed</label>
+        </div>
+        <div class="check-row">
+          <label><input type="checkbox" /> On-site availability confirmed: <input type="text" placeholder="Location / notes" /></label>
+        </div>
+        <div class="check-row">
+          <label><input type="checkbox" /> Work authorization confirmed: <input type="text" placeholder="Citizen / GC / Visa type" /></label>
+        </div>
+        <div class="check-row">
+          <label><input type="checkbox" /> Compensation alignment confirmed: <input type="text" placeholder="Range / notes" /></label>
+        </div>
+      </div>
+
+      <!-- TOGGLE REFERENCE -->
+      <div class="toggle-ref">
+        <div class="tr-item"><span class="tr-dot" style="background:#6b7280;"></span><strong style="color:#9ca3af;">F</strong>&nbsp;Knows concepts; no owned work</div>
+        <div class="tr-item"><span class="tr-dot" style="background:var(--orange);"></span><strong style="color:var(--orange2);">I</strong>&nbsp;Contributed; did not lead</div>
+        <div class="tr-item"><span class="tr-dot" style="background:var(--green);"></span><strong style="color:var(--green2);">P</strong>&nbsp;Personally owned; describes tradeoffs made</div>
+        <div class="tr-item"><span class="tr-dot" style="background:var(--blue);"></span><strong style="color:var(--blue2);">A</strong>&nbsp;Led; navigated complexity; multi-cycle depth</div>
+        <div class="tr-item"><span class="tr-dot" style="background:var(--purple);"></span><strong style="color:var(--purple2);">E</strong>&nbsp;Defined methodology; org-level impact</div>
+      </div>
+
+      <!-- FLUENCY GRID -->
+      <div class="sheet-section">
+        <div class="sheet-section-title">Core Fluency Grid &mdash; Select one per row</div>
+
+        <div class="fgr-row">
+          <span class="fgr-label"><span class="gate-tag tag-gate">Gate</span> Custom Circuit Design</span>
+          <div class="fgr-options">
+            <div class="fgr-option opt-f"><input type="radio" name="cc" id="cc-f" /><label for="cc-f">F</label></div>
+            <div class="fgr-option opt-i"><input type="radio" name="cc" id="cc-i" /><label for="cc-i">I</label></div>
+            <div class="fgr-option opt-p"><input type="radio" name="cc" id="cc-p" /><label for="cc-p">P</label></div>
+            <div class="fgr-option opt-a"><input type="radio" name="cc" id="cc-a" /><label for="cc-a">A</label></div>
+            <div class="fgr-option opt-e"><input type="radio" name="cc" id="cc-e" /><label for="cc-e">E</label></div>
+          </div>
+          <span class="fgr-min">Min: P</span>
+        </div>
+
+        <div class="fgr-row">
+          <span class="fgr-label"><span class="gate-tag tag-gate">Gate</span> PPA Analysis + Targets</span>
+          <div class="fgr-options">
+            <div class="fgr-option opt-f"><input type="radio" name="ppa" id="ppa-f" /><label for="ppa-f">F</label></div>
+            <div class="fgr-option opt-i"><input type="radio" name="ppa" id="ppa-i" /><label for="ppa-i">I</label></div>
+            <div class="fgr-option opt-p"><input type="radio" name="ppa" id="ppa-p" /><label for="ppa-p">P</label></div>
+            <div class="fgr-option opt-a"><input type="radio" name="ppa" id="ppa-a" /><label for="ppa-a">A</label></div>
+            <div class="fgr-option opt-e"><input type="radio" name="ppa" id="ppa-e" /><label for="ppa-e">E</label></div>
+          </div>
+          <span class="fgr-min">Min: P</span>
+        </div>
+
+        <div class="fgr-row">
+          <span class="fgr-label"><span class="gate-tag tag-gate">Gate</span> Design Cycle (Feasibility→GDS)</span>
+          <div class="fgr-options">
+            <div class="fgr-option opt-f"><input type="radio" name="dc" id="dc-f" /><label for="dc-f">F</label></div>
+            <div class="fgr-option opt-i"><input type="radio" name="dc" id="dc-i" /><label for="dc-i">I</label></div>
+            <div class="fgr-option opt-p"><input type="radio" name="dc" id="dc-p" /><label for="dc-p">P</label></div>
+            <div class="fgr-option opt-a"><input type="radio" name="dc" id="dc-a" /><label for="dc-a">A</label></div>
+            <div class="fgr-option opt-e"><input type="radio" name="dc" id="dc-e" /><label for="dc-e">E</label></div>
+          </div>
+          <span class="fgr-min">Min: P</span>
+        </div>
+
+        <div class="fgr-row">
+          <span class="fgr-label"><span class="gate-tag tag-gate">Gate</span> Device Physics / Tech Node</span>
+          <div class="fgr-options">
+            <div class="fgr-option opt-f"><input type="radio" name="dp" id="dp-f" /><label for="dp-f">F</label></div>
+            <div class="fgr-option opt-i"><input type="radio" name="dp" id="dp-i" /><label for="dp-i">I</label></div>
+            <div class="fgr-option opt-p"><input type="radio" name="dp" id="dp-p" /><label for="dp-p">P</label></div>
+            <div class="fgr-option opt-a"><input type="radio" name="dp" id="dp-a" /><label for="dp-a">A</label></div>
+            <div class="fgr-option opt-e"><input type="radio" name="dp" id="dp-e" /><label for="dp-e">E</label></div>
+          </div>
+          <span class="fgr-min">Min: I (P preferred)</span>
+        </div>
+
+        <div class="fgr-row">
+          <span class="fgr-label"><span class="gate-tag tag-support">Support</span> XFN Collaboration</span>
+          <div class="fgr-options">
+            <div class="fgr-option opt-f"><input type="radio" name="xfn" id="xfn-f" /><label for="xfn-f">F</label></div>
+            <div class="fgr-option opt-i"><input type="radio" name="xfn" id="xfn-i" /><label for="xfn-i">I</label></div>
+            <div class="fgr-option opt-p"><input type="radio" name="xfn" id="xfn-p" /><label for="xfn-p">P</label></div>
+            <div class="fgr-option opt-a"><input type="radio" name="xfn" id="xfn-a" /><label for="xfn-a">A</label></div>
+            <div class="fgr-option opt-e"><input type="radio" name="xfn" id="xfn-e" /><label for="xfn-e">E</label></div>
+          </div>
+          <span class="fgr-min">Min: I (P preferred)</span>
+        </div>
+      </div>
+
+      <!-- WARNING FLAGS -->
+      <div class="sheet-section">
+        <div class="sheet-section-title">Warning Flags</div>
+        <div class="warn-flag warn-rtl">
+          <input type="checkbox" />
+          <span>&#9888; RTL TRAP: Candidate describes only standard-cell P&R, STA, RTL, or DFT. Cannot describe transistor-level work when asked directly. &rarr; DO NOT ADVANCE</span>
+        </div>
+        <div class="warn-flag warn-ol">
+          <input type="checkbox" />
+          <span>&#128200; OVER-LEVELED: A or E on 3+ competencies; describes methodology ownership or product planning scope. &rarr; ROUTE TO HM BEFORE ADVANCING</span>
+        </div>
+      </div>
+
+      <!-- BONUS FLAGS -->
+      <div class="sheet-section">
+        <div class="sheet-section-title">Bonus Flags &mdash; Note when mentioned; never a screen-out when absent</div>
+        <div class="bonus-flag">
+          <input type="checkbox" />
+          <span><strong style="color:var(--text);">Cache / memory hierarchy knowledge</strong> <span class="gate-tag tag-priority" style="font-size:10px;padding:2px 8px;">Prioritize</span></span>
+        </div>
+        <div class="bonus-flag"><input type="checkbox" /><span>Project / people leadership experience</span></div>
+        <div class="bonus-flag"><input type="checkbox" /><span>Scripting: Python / Perl / Tcl</span></div>
+        <div class="bonus-flag"><input type="checkbox" /><span>ML / Gen AI applied to circuits or EDA</span></div>
+        <div class="bonus-flag"><input type="checkbox" /><span>Memory compiler experience</span></div>
+        <div class="bonus-flag"><input type="checkbox" /><span>Post-silicon correlation / lab bring-up</span></div>
+      </div>
+
+      <!-- DISPOSITION -->
+      <div class="sheet-section">
+        <div class="sheet-section-title">Disposition &mdash; Select one</div>
+        <div class="disp-grid">
+          <div class="disp-option disp-advance">
+            <input type="radio" name="disp" id="d-adv" />
+            <label for="d-adv">&#9989; ADVANCE</label>
+          </div>
+          <div class="disp-option disp-over">
+            <input type="radio" name="disp" id="d-ol" />
+            <label for="d-ol">&#128200; OVER-LEVELED</label>
+          </div>
+          <div class="disp-option disp-hold">
+            <input type="radio" name="disp" id="d-hold" />
+            <label for="d-hold">&#128336; HOLD / DISCUSS</label>
+          </div>
+          <div class="disp-option disp-pass">
+            <input type="radio" name="disp" id="d-pass" />
+            <label for="d-pass">&#10060; PASS</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- ATS CODE PICKER -->
+      <div class="sheet-section">
+        <div class="sheet-section-title">ATS Code &mdash; Click to copy</div>
+        <div class="ats-code-chips">
+          <span class="ats-chip ats-chip-adv" onclick="copyCode('ADV-1')">ADV-1</span>
+          <span class="ats-chip ats-chip-adv" onclick="copyCode('ADV-2')">ADV-2</span>
+          <span class="ats-chip ats-chip-adv" onclick="copyCode('ADV-3')">ADV-3</span>
+          <span class="ats-chip ats-chip-ol" onclick="copyCode('OL-1')">OL-1</span>
+          <span class="ats-chip ats-chip-hd" onclick="copyCode('HD-1')">HD-1</span>
+          <span class="ats-chip ats-chip-hd" onclick="copyCode('HD-2')">HD-2</span>
+          <span class="ats-chip ats-chip-hd" onclick="copyCode('HD-3')">HD-3</span>
+          <span class="ats-chip ats-chip-hd" onclick="copyCode('HD-4')">HD-4</span>
+          <span class="ats-chip ats-chip-pass" onclick="copyCode('P-1')">P-1</span>
+          <span class="ats-chip ats-chip-pass" onclick="copyCode('P-2')">P-2</span>
+          <span class="ats-chip ats-chip-pass" onclick="copyCode('P-3')">P-3</span>
+          <span class="ats-chip ats-chip-pass" onclick="copyCode('P-4')">P-4</span>
+          <span class="ats-chip ats-chip-pass" onclick="copyCode('P-5')">P-5</span>
+        </div>
+        <p class="note">See ATS Legend tab for full paste-ready reasons tied to each code.</p>
+      </div>
+
+      <button class="sheet-btn-primary" onclick="window.print()">&#128424; Print / Save as PDF</button>
+      <button class="sheet-btn-secondary" onclick="resetSheet()">&#8635; Reset All Fields</button>
+
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- ATS LEGEND -->
+<!-- ============================================================ -->
+<div class="tab-panel" id="tab-ats">
+  <div class="page-header">
+    <div class="section-eyebrow">Part 2 &mdash; Section 9</div>
+    <h1 class="section-title">ATS Disposition Legend</h1>
+    <p class="section-subtitle">One code per candidate. Click any paste-ready reason to copy it to your clipboard. Bonus items and emerging-skill toggles are never standalone pass reasons.</p>
+  </div>
+
+  <div class="rules-box" style="margin-bottom:32px;">
+    <strong>Usage Rules</strong>
+    One code per candidate, always. &bull; Bonus flags are never a pass reason. &bull; Emerging-skill toggles are never a standalone pass reason. &bull; HOLD / DISCUSS codes require a recruiter note before the HM conversation. &bull; Over-leveled candidates should never be advanced directly without HM input first.
+  </div>
+
+  <!-- ADVANCE -->
+  <div class="ats-group">
+    <div class="ats-group-label-wrap ats-advance-wrap">
+      <span class="ats-group-dot"></span>
+      <span class="ats-group-title">ADVANCE</span>
+    </div>
+
+    <div class="ats-card ats-card-advance">
+      <div class="ats-code-tag">
+        <span class="ats-code-pill pill-green">ADV-1</span>
+        <span class="ats-code-name">Clean Gates, Proficient Core</span>
+      </div>
+      <div class="ats-reason-box" onclick="copyText(this)">Candidate confirmed all logistics gates. Rated Proficient or above on Custom Circuit Design, PPA Analysis, and Design Cycle Ownership. Device physics at Intermediate minimum. Custom circuit ownership is hands-on, personally owned, and at advanced node. Fluency language is specific, first-person, and transistor-level. Ready for technical interview loop.</div>
+    </div>
+
+    <div class="ats-card ats-card-advance">
+      <div class="ats-code-tag">
+        <span class="ats-code-pill pill-green">ADV-2</span>
+        <span class="ats-code-name">Proficient Core + Bonus Depth</span>
+      </div>
+      <div class="ats-reason-box" onclick="copyText(this)">Same as ADV-1: all logistics gates confirmed, Proficient or above on all core competencies. Additionally: candidate demonstrated meaningful cache / memory hierarchy knowledge or project leadership experience. Slightly stronger profile within the ICT3-4 level band.</div>
+    </div>
+
+    <div class="ats-card ats-card-advance">
+      <div class="ats-code-tag">
+        <span class="ats-code-pill pill-green">ADV-3</span>
+        <span class="ats-code-name">Strong Candidate, Logistics Pending</span>
+      </div>
+      <div class="ats-reason-box" onclick="copyText(this)">Core fluency qualifies: Proficient or above on all hard-gate competencies. One logistics item (compensation alignment or location confirmation) remains open. Recommend holding loop scheduling until logistics resolved. Do not advance technical loop until confirmed.</div>
+    </div>
+  </div>
+
+  <!-- OVER-LEVELED -->
+  <div class="ats-group">
+    <div class="ats-group-label-wrap ats-over-wrap">
+      <span class="ats-group-dot"></span>
+      <span class="ats-group-title">OVER-LEVELED</span>
+    </div>
+
+    <div class="ats-card ats-card-over">
+      <div class="ats-code-tag">
+        <span class="ats-code-pill pill-purple">OL-1</span>
+        <span class="ats-code-name">Advanced / Expert Across Core; Possible ICT5</span>
+      </div>
+      <div class="ats-reason-box" onclick="copyText(this)">Candidate rated Advanced or Expert on three or more core competencies. Described owning design methodology, leading multi-block programs, or influencing silicon decisions at product planning level. Recommend HM conversation before advancing loop. Candidate may be a better fit for a more senior scope. Risk of under-leveling and early flight risk if placed at posted ICT3-4 level.</div>
+    </div>
+  </div>
+
+  <!-- HOLD / DISCUSS -->
+  <div class="ats-group">
+    <div class="ats-group-label-wrap ats-hold-wrap">
+      <span class="ats-group-dot"></span>
+      <span class="ats-group-title">HOLD / DISCUSS</span>
+    </div>
+
+    <div class="ats-card ats-card-hold">
+      <div class="ats-code-tag">
+        <span class="ats-code-pill pill-orange">HD-1</span>
+        <span class="ats-code-name">Borderline Device Physics; Strong Elsewhere</span>
+      </div>
+      <div class="ats-reason-box" onclick="copyText(this)">Candidate met hard gates on Custom Circuit, PPA, and Design Cycle but Device Physics depth is Foundational. Core fluency is otherwise solid. Recommend recruiter / HM alignment before advancing. Device physics depth may be developable given the strength of the rest of the profile. Do not self-decide.</div>
+    </div>
+
+    <div class="ats-card ats-card-hold">
+      <div class="ats-code-tag">
+        <span class="ats-code-pill pill-orange">HD-2</span>
+        <span class="ats-code-name">Strong Analog / Mixed-Signal; Custom Circuit Unclear</span>
+      </div>
+      <div class="ats-reason-box" onclick="copyText(this)">Candidate's background is analog or mixed-signal design. Custom digital SRAM experience was not clearly confirmed on the screen. Core fundamentals are strong. Recommend HM input on whether this profile maps to team needs before advancing or passing.</div>
+    </div>
+
+    <div class="ats-card ats-card-hold">
+      <div class="ats-code-tag">
+        <span class="ats-code-pill pill-orange">HD-3</span>
+        <span class="ats-code-name">Node Concern</span>
+      </div>
+      <div class="ats-reason-box" onclick="copyText(this)">Candidate's experience is at 16nm or above. Core fluency is otherwise Proficient. Recommend HM input on whether the team can absorb a technology node transition ramp before making an advance or pass decision.</div>
+    </div>
+
+    <div class="ats-card ats-card-hold">
+      <div class="ats-code-tag">
+        <span class="ats-code-pill pill-orange">HD-4</span>
+        <span class="ats-code-name">Comp Misalignment; Otherwise Qualified</span>
+      </div>
+      <div class="ats-reason-box" onclick="copyText(this)">Core fluency qualifies for advancement. Candidate's compensation expectations are above the confirmed range. Flagging for HM before advancing to avoid a late-stage close problem. Recommend HM confirm scope and comp flexibility before investing further loop resources.</div>
+    </div>
+  </div>
+
+  <!-- PASS -->
+  <div class="ats-group">
+    <div class="ats-group-label-wrap ats-pass-wrap">
+      <span class="ats-group-dot"></span>
+      <span class="ats-group-title">PASS</span>
+    </div>
+
+    <div class="ats-card ats-card-pass">
+      <div class="ats-code-tag">
+        <span class="ats-code-pill pill-red">P-1</span>
+        <span class="ats-code-name">Digital RTL / Standard-Cell Only</span>
+      </div>
+      <div class="ats-reason-box" onclick="copyText(this)">Candidate's design experience is in RTL coding, standard-cell place and route, static timing analysis, or DFT. Does not have full-custom or SRAM / register file design experience at the transistor level. This is a different engineering discipline from what this role requires. Consider for digital implementation roles if those open.</div>
+    </div>
+
+    <div class="ats-card ats-card-pass">
+      <div class="ats-code-tag">
+        <span class="ats-code-pill pill-red">P-2</span>
+        <span class="ats-code-name">No Advanced Node Experience</span>
+      </div>
+      <div class="ats-reason-box" onclick="copyText(this)">Candidate's process node experience is at 28nm or above with no clear trajectory toward advanced nodes. Role requires 7nm or below experience. Node gap is too significant to bridge on the job given the role's scope and team pace.</div>
+    </div>
+
+    <div class="ats-card ats-card-pass">
+      <div class="ats-code-tag">
+        <span class="ats-code-pill pill-red">P-3</span>
+        <span class="ats-code-name">Education Gate</span>
+      </div>
+      <div class="ats-reason-box" onclick="copyText(this)">Candidate does not meet the posted MS minimum in a relevant field. Role requires MS or higher in EE, CE, or closely related discipline. Does not meet posted minimum qualification.</div>
+    </div>
+
+    <div class="ats-card ats-card-pass">
+      <div class="ats-code-tag">
+        <span class="ats-code-pill pill-red">P-4</span>
+        <span class="ats-code-name">Logistics Gate</span>
+      </div>
+      <div class="ats-reason-box" onclick="copyText(this)">Work authorization, on-site location availability, or compensation alignment cannot be resolved. Candidate does not clear logistics requirements for this role and location. No technical assessment performed or necessary.</div>
+    </div>
+
+    <div class="ats-card ats-card-pass">
+      <div class="ats-code-tag">
+        <span class="ats-code-pill pill-red">P-5</span>
+        <span class="ats-code-name">Foundational Only; Entry-Level Profile</span>
+      </div>
+      <div class="ats-reason-box" onclick="copyText(this)">Candidate is at Foundational or early Intermediate across core competencies. Profile is consistent with a new graduate or entry-level IC engineer. Role requires mid-level ownership depth including personal PPA accountability and multi-phase design cycle experience. Consider for entry-level or new grad custom circuit openings if those become available.</div>
+    </div>
+  </div>
+
+</div>
+<!-- END TABS -->
+
+</div><!-- end content-wrap -->
+
+<div class="copied-toast" id="toast">&#10003; Copied to clipboard</div>
+
+<script>
+  // SET DATE
+  document.getElementById('screen-date').textContent = new Date().toLocaleDateString('en-US', {
+    month: 'long', day: 'numeric', year: 'numeric'
+  });
+
+  // TAB SWITCHING
+  function switchTab(id, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    const panel = document.getElementById('tab-' + id);
+    if (panel) panel.classList.add('active');
+    btn.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // COPY TEXT FROM ATS REASON BOX
+  function copyText(el) {
+    const text = el.innerText.replace('⌘C', '').trim();
+    navigator.clipboard.writeText(text).then(() => showToast('Reason copied to clipboard'));
+  }
+
+  // COPY ATS CODE
+  function copyCode(code) {
+    navigator.clipboard.writeText(code).then(() => showToast('Code copied: ' + code));
+  }
+
+  // TOAST
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = '✓ ' + (msg || 'Copied to clipboard');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  // RESET SHEET
+  function resetSheet() {
+    if (!confirm('Reset all fields on the screen sheet?')) return;
+    document.querySelectorAll('.screen-sheet input[type="checkbox"]').forEach(i => i.checked = false);
+    document.querySelectorAll('.screen-sheet input[type="radio"]').forEach(i => i.checked = false);
+    document.querySelectorAll('.screen-sheet input[type="text"]').forEach(i => i.value = '');
+    document.getElementById('cand-display').textContent = '_______________';
+    document.getElementById('recr-display').textContent = '_______________';
+    showToast('Sheet reset');
+  }
+</script>
+</body>
+</html>
